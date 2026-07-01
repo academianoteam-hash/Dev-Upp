@@ -1,0 +1,89 @@
+# =========================
+# OS & Editor
+# =========================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# =========================
+# Environment
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Logs
+# =========================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# Laravel
+# =========================
+/vendor/
+/storage/*.key
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+/bootstrap/cache/*.php
+
+# =========================
+# Node / React
+# =========================
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.cache/
+.parcel-cache/
+coverage/
+.eslintcache
+vite.svg
+
+# =========================
+# Flutter
+# =========================
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub/
+.pub-cache/
+build/
+
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/.last_build_id
+
+**/macos/Pods/
+**/macos/Flutter/ephemeral/
+
+# =========================
+# Keys
+# =========================
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+
+# =========================
+# Firebase (اختياري)
+# =========================
+# android/app/google-services.json
+# ios/Runner/GoogleService-Info.plist
