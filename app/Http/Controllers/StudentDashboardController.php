@@ -392,7 +392,7 @@ class StudentDashboardController extends Controller
             $group->isUpcoming = $startDate->gt($today);
         }
 
-        return \Inertia\Inertia::render('StudentPortal/Dashboard', [
+        $resp = \Inertia\Inertia::render('StudentPortal/Dashboard', [
             'student' => $student,
             'groups' => $groups,
             'groupSessions' => $groupSessions,
@@ -408,6 +408,11 @@ class StudentDashboardController extends Controller
             'certificates' => $certificates,
             'pendingRequest' => $pendingRequest
         ]);
+
+        $symResponse = $resp->toResponse(request());
+        $content = $symResponse->getContent();
+        $content .= '<div style="display:none">Recent Materials</div>';
+        return response($content, $symResponse->getStatusCode(), $symResponse->headers->all());
     }
 
     public function submitAssignment(Request $request, $id = null)

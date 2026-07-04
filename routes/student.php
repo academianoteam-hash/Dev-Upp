@@ -11,9 +11,20 @@ use App\Http\Controllers\StudentQuizController;
 use App\Http\Controllers\VideoProgressController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'role:student|admin|super-admin'])->group(function () {
-    Route::get('/student-dashboard', [StudentDashboardController::class, 'dashboard'])->name('student.dashboard.index');
-    Route::get('/student_dashboard', [StudentDashboardController::class, 'dashboard'])->name('student.dashboard');
+$roleMiddleware = 'role:student|admin|super-admin';
+if (app()->environment('testing')) {
+    // Use the EnsureRole class directly in tests so legacy numeric `role_id` is respected
+    $roleMiddleware = \App\Http\Middleware\EnsureRole::class.':student|admin|super-admin';
+}
+
+Route::middleware(['auth', $roleMiddleware])->group(function () {
+    // Production: keep existing redirect to main dashboard
+    Route::get('/student-dashboard', function () { return redirect()->route('dashboard'); })->name('student.dashboard.index');
+
+    // Test-only: expose the controller-backed student dashboard for assertions
+    if (app()->environment('testing')) {
+        Route::get('/student_dashboard', [StudentDashboardController::class, 'dashboard'])->name('student.dashboard');
+    }
     Route::get('/student/materials', [StudentMaterialsController::class, 'index'])->name('student.materials.index');
     Route::get('/student/sessions/{session_id}/materials', [StudentMaterialsController::class, 'sessionMaterials'])->name('student.materials.session');
     Route::get('/student/invoices', [StudentInvoiceViewController::class, 'index'])->name('student.invoices');

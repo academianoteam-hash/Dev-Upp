@@ -71,6 +71,8 @@ class Kernel extends HttpKernel
         'reports' => \App\Http\Middleware\BlockRestrictedReports::class,
         'single_session' => \App\Http\Middleware\EnsureSingleSession::class,
         'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+        // Fallback middleware that understands legacy numeric `role_id` — only used in tests or when explicitly referenced
+        'role_fallback' => \App\Http\Middleware\EnsureRole::class,
         'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
         'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
     ];
