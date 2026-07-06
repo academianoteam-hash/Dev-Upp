@@ -18,7 +18,7 @@ export default function CreateRoom() {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Add New Room - ICT Academy" />
+            <Head title="Add New Room - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

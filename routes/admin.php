@@ -15,13 +15,15 @@ use App\Http\Controllers\TeachersController;
 use App\Http\Controllers\StudentInfoController;
 
 // Global Impersonation Escape Routes (Accessible by any authenticated user)
-Route::post('/stop-impersonate', [\App\Http\Controllers\UserController::class, 'stopImpersonate'])->name('impersonate.stop');
-Route::post('/impersonate/stop', [\App\Http\Controllers\UserController::class, 'stopImpersonate'])->name('impersonate.stop.alt');
+Route::post('/stop-impersonate', [UserController::class, 'stopImpersonate'])->name('impersonate.stop');
+Route::post('/impersonate/stop', [UserController::class, 'stopImpersonate'])->name('impersonate.stop.alt');
 
-Route::middleware(['auth', 'permission:manage_users'])->group(function () {
-    // Dashboard
-    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/admin/vault', [\App\Http\Controllers\AdminVaultController::class, 'index'])->name('admin.vault.index')->middleware('permission:view_vault');
+// Unified dashboard route: available to any authenticated user. Controller will render role-specific view.
+Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
+
+Route::middleware(['auth', 'permission:view_dashboard'])->group(function () {
+    // Dashboard (handled by unified route above)
+    Route::get('/admin/vault', [AdminVaultController::class, 'index'])->name('admin.vault.index')->middleware('permission:view_vault');
     Route::post('/dashboard/add-capital', [\App\Http\Controllers\DashboardController::class, 'addCapital'])->name('dashboard.addCapital');
 
     // Global Settings

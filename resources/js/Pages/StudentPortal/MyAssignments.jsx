@@ -19,7 +19,7 @@ export default function MyAssignments({ assignments }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="My Assignments - ICT Academy" />
+            <Head title="My Assignments - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

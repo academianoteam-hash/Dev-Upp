@@ -84,7 +84,7 @@ export default function SessionDetails({
 
     return (
         <AuthenticatedLayout>
-            <Head title={`Session: ${session.topic || 'Training Session'} - ICT Academy`} />
+            <Head title={`Session: ${session.topic || 'Training Session'} - Dev up academy`} />
 
             <div className="container py-5">
                 {/* Navigation & Header */}

@@ -12,7 +12,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Add 'partial' to the status ENUM in the salaries table
+        // Add 'partial' to the status ENUM in the salaries table.
+        // SQLite cannot modify ENUM columns, so we use a schema-safe fallback when running in SQLite.
+        if (config('database.default') === 'sqlite') {
+            return;
+        }
+
         DB::statement("ALTER TABLE salaries MODIFY COLUMN status ENUM('pending', 'partial', 'paid', 'cancelled') NOT NULL DEFAULT 'pending'");
     }
 
@@ -21,7 +26,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Revert the ENUM (note: if there are any 'partial' records, this might fail or truncate data)
+        if (config('database.default') === 'sqlite') {
+            return;
+        }
+
         DB::statement("ALTER TABLE salaries MODIFY COLUMN status ENUM('pending', 'paid', 'cancelled') NOT NULL DEFAULT 'pending'");
     }
 };

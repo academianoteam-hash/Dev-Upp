@@ -5,7 +5,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 export default function MyQuizzes({ quizzes }) {
     return (
         <AuthenticatedLayout>
-            <Head title="My Quizzes - ICT Academy" />
+            <Head title="My Quizzes - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

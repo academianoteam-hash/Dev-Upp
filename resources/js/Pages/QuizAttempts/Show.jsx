@@ -33,7 +33,7 @@ export default function QuizAttemptsShow({ attempt, totalQuestions, correctAnswe
 
     return (
         <AuthenticatedLayout>
-            <Head title="تفاصيل محاولة الكويز - ICT Academy" />
+            <Head title="تفاصيل محاولة الكويز - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

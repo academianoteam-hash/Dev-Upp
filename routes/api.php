@@ -9,6 +9,14 @@ use App\Http\Controllers\Api\TeacherApiController;
 use App\Http\Controllers\Api\ParentApiController;
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::get('/courses', function () {
+    $courses = \App\Models\Course::select('course_id', 'course_name')
+        ->where('is_active', 1)
+        ->orderBy('course_name')
+        ->get();
+    return response()->json(['status' => 'success', 'data' => $courses]);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);

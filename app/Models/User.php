@@ -14,6 +14,21 @@ use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
 
+/**
+ * App\Models\User
+ *
+ * @property int $id
+ * @property string $username
+ * @property string $email
+ * @property string|null $pass
+ * @property int|null $role_id
+ * @property int|null $admin_type_id
+ * @property bool $is_active
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
 class User extends Authenticatable
 {
 
@@ -60,7 +75,9 @@ class User extends Authenticatable
      * Attributes that should be encrypted at rest.
      * These will be transparently encrypted/decrypted by the Encryptable trait.
      */
-    protected $encryptable = [];
+    protected $encryptable = [
+        'remember_token',
+    ];
     
     /**
      * Get the password for authentication.

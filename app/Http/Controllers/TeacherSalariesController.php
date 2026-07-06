@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
+use App\Support\OptionalUuid;
 use Inertia\Inertia;
 
 class TeacherSalariesController extends Controller
@@ -819,7 +820,7 @@ class TeacherSalariesController extends Controller
     {
         // Resolve UUID to integer ID if needed
         if (! is_numeric($salary_id)) {
-            $resolved_id = DB::table('salaries')->where('uuid', $salary_id)->value('salary_id');
+            $resolved_id = OptionalUuid::applyIdOrUuidFilter(DB::table('salaries'), 'salary_id', 'salaries', $salary_id)->value('salary_id');
             if ($resolved_id) {
                 $salary_id = $resolved_id;
             }
@@ -907,7 +908,7 @@ class TeacherSalariesController extends Controller
     {
         // Resolve UUID to integer ID if needed
         if (! is_numeric($salary_id)) {
-            $resolved_id = DB::table('salaries')->where('uuid', $salary_id)->value('salary_id');
+            $resolved_id = OptionalUuid::applyIdOrUuidFilter(DB::table('salaries'), 'salary_id', 'salaries', $salary_id)->value('salary_id');
             if ($resolved_id) {
                 $salary_id = $resolved_id;
             }

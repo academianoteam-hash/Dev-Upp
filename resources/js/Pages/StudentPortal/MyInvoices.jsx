@@ -32,7 +32,7 @@ export default function MyInvoices({ student, invoices, totalAmount, totalPaid, 
 
     return (
         <AuthenticatedLayout>
-            <Head title="My Invoices - ICT Academy" />
+            <Head title="My Invoices - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header Section */}

@@ -14,10 +14,12 @@ class RoleController extends Controller
      */
     public function index()
     {
-        $roles = Role::withCount(['users', 'permissions'])->orderBy('name')->get();
+        $roles = Role::with(['permissions'])->withCount(['users', 'permissions'])->orderBy('name')->get();
+        $permissions = Permission::orderBy('name')->get();
 
         return Inertia::render('Roles/Index', [
             'roles' => $roles,
+            'permissions' => $permissions,
         ]);
     }
 

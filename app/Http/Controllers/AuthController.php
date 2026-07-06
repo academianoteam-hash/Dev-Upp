@@ -54,11 +54,13 @@ class AuthController extends Controller
 
                 return back()->withInput($request->only('login'))
                     ->with('activation_needed', true)
-                    ->with('activation_help_url', 'https://www.ict-academmy.com/help');
+                    ->with('activation_help_url', 'https:///help');
             }
 
-            // Use a strict boolean for the remember flag (checkbox may return 'on')
-            $remember = $request->has('remember');
+            // Use a strict boolean for the remember flag (checkbox may return 'on' or 'false')
+            // Previously using $request->has('remember') returned true whenever the key existed
+            // which caused users to be remembered even when the checkbox was unchecked.
+            $remember = $request->boolean('remember');
             
             Auth::login($user, $remember);
             $request->session()->regenerate();
@@ -77,19 +79,27 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'username' => $user->username,
                 'role_id' => $user->role_id,
-                'role_name' => $user->role->role_name ?? 'Unknown',
+                'role_name' => $user->getRoleNames()->first() ?? ($user->role->role_name ?? 'Unknown'),
                 'profile_picture' => $user->profile ? $user->profile->profile_picture_url : null,
                 'admin_type_id' => $user->adminType ? $user->adminType->id : null,
                 'admin_type_name' => $user->adminType ? $user->adminType->name : null,
             ]);
 
-            // التوجيه حسب الصلاحية — استخدم intended حتى يرجع المستخدم للرابط الذي حاول الوصول إليه
-            // بناء مسار افتراضي حسب الدور لاستخدامه كـ fallback
-            // افتراضي إن لم نحدد دور معروف — عُد إلى صفحة الدخول
-            $fallback = route('login');
+            // Redirect to the unified dashboard by default, while still honoring the
+            // intended URL when the user was trying to reach a protected page first.
+            $fallback = route('dashboard');
+
+            if ($user->hasRole(['super-admin', 'admin'])) {
+                return redirect()->intended($fallback);
+            } elseif ($user->hasRole('teacher')) {
+                return redirect()->intended(route('teacher.dashboard'));
+            } elseif ($user->hasRole('student')) {
+                return redirect()->intended(route('student.dashboard'));
+            }
+
             switch ($user->role_id) {
                 case 1:
-                case 4: // role id 4 (accountant/secretary) يجب أن يذهب إلى لوحة الإدارة مثل الأدمن
+                case 4:
                     $fallback = route('dashboard');
                     break;
                 case 2:

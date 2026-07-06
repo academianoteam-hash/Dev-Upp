@@ -39,7 +39,7 @@ export default function SchedulesWeekly({ days, timeSlots, schedules, rooms, sel
 
     return (
         <AuthenticatedLayout>
-            <Head title="Weekly Schedule - ICT Academy" />
+            <Head title="Weekly Schedule - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Page Header */}

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -35,19 +36,40 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
+        $sharedUser = null;
+        if ($user) {
+            // Prefer Spatie role name if available, fall back to legacy role relation
+            $spatieRole = $user->getRoleNames()->first();
+            $legacyRole = $user->role ? $user->role->name : null;
+
+            $sharedUser = [
+                'id' => $user->id,
+                'username' => $user->username,
+                'email' => $user->email,
+                'role' => $spatieRole ?? $legacyRole ?? 'Guest',
+                'spatie_role' => $spatieRole ?? ($legacyRole ?? 'Guest'),
+                'role_id' => $user->role_id,
+                'profile_photo_url' => $user->profile_photo_url,
+                'isAdminFull' => $user->isAdminFull(),
+                'permissions' => $user->getAllPermissions()->pluck('name')->toArray(),
+                'notifications' => DB::table('notifications')
+                    ->where('user_id', $user->id)
+                    ->orderBy('created_at', 'desc')
+                    ->limit(5)
+                    ->get(),
+                'unread_notifications_count' => DB::table('notifications')
+                    ->where('user_id', $user->id)
+                    ->where('is_read', false)
+                    ->count(),
+            ];
+        }
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user() ? [
-                    'id' => $request->user()->id,
-                    'username' => $request->user()->username,
-                    'email' => $request->user()->email,
-                    'role' => $request->user()->role ? $request->user()->role->name : 'Guest',
-                    'role_id' => $request->user()->role_id,
-                    'profile_photo_url' => $request->user()->profile_photo_url,
-                    'isAdminFull' => $request->user()->isAdminFull(),
-                    'permissions' => $request->user()->getAllPermissions()->pluck('name'),
-                ] : null,
+                'user' => $sharedUser,
                 'is_impersonating' => \Illuminate\Support\Facades\Session::has('impersonator_id'),
             ],
             'flash' => [
@@ -57,13 +79,13 @@ class HandleInertiaRequests extends Middleware
                 'info' => fn () => $request->session()->get('info'),
             ],
             'global_settings' => [
-                'site_name' => setting('site_name', 'ICT Academy'),
-                'site_logo' => setting('site_logo', '/img/ictlogo1.png'),
+                'site_name' => setting('site_name', 'Dev up academy'),
+                'site_logo' => setting('site_logo', '/img/dev_up_logo.png'),
                 'site_font' => setting('site_font', 'Outfit, Inter, sans-serif'),
                 'theme_template' => setting('theme_template', 'default'),
-                'primary_color' => setting('primary_color', '#0d6efd'),
-                'button_color' => setting('button_color', '#0d6efd'),
-                'button_hover_color' => setting('button_hover_color', '#0b5ed7'),
+                'primary_color' => setting('primary_color', '#3b82f6'),
+                'button_color' => setting('button_color', '#3b82f6'),
+                'button_hover_color' => setting('button_hover_color', '#2563eb'),
                 'bg_color_light' => setting('bg_color_light', '#f8fafc'),
                 'bg_color_dark' => setting('bg_color_dark', '#0f172a'),
                 'text_color_light' => setting('text_color_light', '#0f172a'),

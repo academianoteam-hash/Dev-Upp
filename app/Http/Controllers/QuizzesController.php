@@ -9,20 +9,22 @@ use App\Models\Session;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Support\OptionalUuid;
 
 class QuizzesController extends Controller
 {
     public function create(Request $request)
     {
         $session_id = $request->query('session_id');
-        $session = Session::with('group')->where('session_id', $session_id)->orWhere('uuid', $session_id)->first();
+        $sessionQuery = Session::with('group');
+        $session = OptionalUuid::applyIdOrUuidFilter($sessionQuery, 'session_id', 'sessions', $session_id)->first();
 
         if (! $session) {
             abort(404, 'Session not found');
         }
 
         // Check if teacher owns this group (if not admin)
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         if ($user->role_id == 2 && (! $user->teacher || $session->group->teacher_id != $user->teacher->teacher_id)) {
             abort(403, 'Unauthorized');
@@ -42,7 +44,8 @@ class QuizzesController extends Controller
             'is_public' => 'nullable|boolean',
         ]);
 
-        $session = Session::with('group')->where('session_id', $request->session_id)->orWhere('uuid', $request->session_id)->first();
+        $sessionQuery = Session::with('group');
+        $session = OptionalUuid::applyIdOrUuidFilter($sessionQuery, 'session_id', 'sessions', $request->session_id)->first();
         if ($session) {
             // merge the actual integer session_id so that validation passes if UUID was submitted
             $request->merge(['session_id' => $session->session_id]);
@@ -53,7 +56,7 @@ class QuizzesController extends Controller
         }
 
         // Check if teacher owns this group (if not admin)
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         if ($user->role_id == 2 && (! $user->teacher || $session->group->teacher_id != $user->teacher->teacher_id)) {
             abort(403, 'Unauthorized');
@@ -78,7 +81,7 @@ class QuizzesController extends Controller
         $quiz = Quiz::with('questions', 'session.group')->findOrFail($quiz_id);
 
         // Check permissions
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         if ($user->role_id == 2 && (! $user->teacher || $quiz->session->group->teacher_id != $user->teacher->teacher_id)) {
             abort(403, 'Unauthorized');
@@ -92,7 +95,7 @@ class QuizzesController extends Controller
         $quiz = Quiz::with('questions.options', 'session.group')->findOrFail($quiz_id);
 
         // Check permissions
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         if ($user->role_id == 2 && (! $user->teacher || $quiz->session->group->teacher_id != $user->teacher->teacher_id)) {
             abort(403, 'Unauthorized');
@@ -114,7 +117,7 @@ class QuizzesController extends Controller
         $quiz = Quiz::findOrFail($quiz_id);
 
         // Check permissions
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         if ($user->role_id == 2 && (! $user->teacher || $quiz->session->group->teacher_id != $user->teacher->teacher_id)) {
             abort(403, 'Unauthorized');
@@ -157,7 +160,7 @@ class QuizzesController extends Controller
         $quiz = Quiz::findOrFail($quiz_id);
 
         // Check permissions
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         if ($user->role_id == 2 && (! $user->teacher || $quiz->session->group->teacher_id != $user->teacher->teacher_id)) {
             abort(403, 'Unauthorized');
@@ -220,7 +223,7 @@ class QuizzesController extends Controller
         $question = QuizQuestion::where('quiz_id', $quiz_id)->where('question_id', $question_id)->firstOrFail();
 
         // Check permissions
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         if ($user->role_id == 2 && (! $user->teacher || $quiz->session->group->teacher_id != $user->teacher->teacher_id)) {
             abort(403, 'Unauthorized');
@@ -260,7 +263,7 @@ class QuizzesController extends Controller
         $question = QuizQuestion::where('quiz_id', $quiz_id)->where('question_id', $question_id)->firstOrFail();
 
         // Check permissions
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         if ($user->role_id == 2 && (! $user->teacher || $quiz->session->group->teacher_id != $user->teacher->teacher_id)) {
             abort(403, 'Unauthorized');
@@ -316,7 +319,7 @@ class QuizzesController extends Controller
         $targetSession = Session::findOrFail($request->target_session_id);
 
         // Check permissions
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         if ($user->role_id == 2) {
             if (!$user->teacher || $targetSession->group->teacher_id != $user->teacher->teacher_id) {

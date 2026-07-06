@@ -5,13 +5,13 @@ import Swal from 'sweetalert2';
 
 export default function SettingsIndex({ settings }) {
     const { data, setData, post, processing, errors, progress } = useForm({
-        site_name: settings.site_name || 'ICT Academy',
+        site_name: settings.site_name || 'Dev up academy',
         site_logo: null,
         site_font: settings.site_font || 'Outfit, Cairo, sans-serif',
         theme_template: settings.theme_template || 'default',
-        primary_color: settings.primary_color || '#0d6efd',
-        button_color: settings.button_color || '#0d6efd',
-        button_hover_color: settings.button_hover_color || '#0b5ed7',
+        primary_color: settings.primary_color || '#3b82f6',
+        button_color: settings.button_color || '#3b82f6',
+        button_hover_color: settings.button_hover_color || '#2563eb',
         bg_color_light: settings.bg_color_light || '#fdfdfd',
         bg_color_dark: settings.bg_color_dark || '#0f172a',
         text_color_light: settings.text_color_light || '#0f172a',
@@ -22,7 +22,7 @@ export default function SettingsIndex({ settings }) {
         seo_keywords: settings.seo_keywords || '',
     });
 
-    const [logoPreview, setLogoPreview] = useState(settings.site_logo || '/img/ictlogo1.png');
+    const [logoPreview, setLogoPreview] = useState(settings.site_logo || '/img/dev_up_logo.png');
 
     // Handle Logo Change
     const handleLogoChange = (e) => {
@@ -38,9 +38,9 @@ export default function SettingsIndex({ settings }) {
         default: {
             name: 'Default Clean',
             colors: {
-                primary_color: '#0d6efd',
-                button_color: '#0d6efd',
-                button_hover_color: '#0b5ed7',
+                primary_color: '#3b82f6',
+                button_color: '#3b82f6',
+                button_hover_color: '#2563eb',
                 bg_color_light: '#fdfdfd',
                 bg_color_dark: '#0f172a',
                 text_color_light: '#0f172a',

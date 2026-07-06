@@ -31,7 +31,7 @@ export default function AssignmentEdit({ assignment }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title={`Edit Assignment - ICT Academy`} />
+            <Head title={`Edit Assignment - Dev up academy`} />
 
             <div className="container-fluid py-4 min-vh-100 theme-card">
                 {/* Header */}

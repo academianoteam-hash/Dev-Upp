@@ -6,6 +6,7 @@ use App\Models\Expense;
 use App\Models\Salary;
 use App\Models\Teacher;
 use App\Models\TeacherAdjustment;
+use App\Support\OptionalUuid;
 use App\Services\SalaryService; // Add this import
 // Add this if using Schema in ensureSalaryTransfersTable
 use Illuminate\Http\Request; // Add this import
@@ -915,7 +916,7 @@ class SalaryController extends Controller
     {
         // Resolve UUID to integer ID if needed
         if (! is_numeric($salary_id)) {
-            $resolved_id = DB::table('salaries')->where('uuid', $salary_id)->value('salary_id');
+            $resolved_id = OptionalUuid::applyIdOrUuidFilter(DB::table('salaries'), 'salary_id', 'salaries', $salary_id)->value('salary_id');
             if ($resolved_id) {
                 $salary_id = $resolved_id;
             }
@@ -1703,7 +1704,7 @@ class SalaryController extends Controller
             Log::info('Salary data prepared for insertion', $salaryData);
 
             // إنشاء سجل الراتب
-            $salary = \App\Models\Salary::create($salaryData);
+            $salary = Salary::create($salaryData);
             $salaryId = $salary->salary_id;
 
             Log::info('Salary record created', ['salary_id' => $salaryId]);
@@ -2036,7 +2037,7 @@ class SalaryController extends Controller
             $net_salary = $base_salary + $teacher_share;
 
             // Insert salary record
-            \App\Models\Salary::create([
+            Salary::create([
                 'teacher_id' => $teacher_id,
                 'month' => $month,
                 'group_revenue' => $total_revenue, // ACTUAL revenue
@@ -2100,7 +2101,7 @@ class SalaryController extends Controller
                             ]);
                     } else {
                         // Insert new record with ACTUAL values
-                        \App\Models\Salary::create([
+                        Salary::create([
                             'teacher_id' => $teacher->teacher_id,
                             'month' => $month,
                             'group_revenue' => $total_revenue,
@@ -2238,7 +2239,7 @@ class SalaryController extends Controller
                 'updated_at' => now(),
             ];
 
-            $newSalary = \App\Models\Salary::create($newSalaryData);
+            $newSalary = Salary::create($newSalaryData);
             $newSalaryId = $newSalary->salary_id;
 
             Log::info('Created new salary for beneficiary', [
@@ -2262,8 +2263,8 @@ class SalaryController extends Controller
      */
     private function ensureSalaryTransfersTable()
     {
-        if (! \Illuminate\Support\Facades\Schema::hasTable('salary_transfers')) {
-            \Illuminate\Support\Facades\Schema::create('salary_transfers', function (\Illuminate\Database\Schema\Blueprint $table) {
+        if (! Schema::hasTable('salary_transfers')) {
+            Schema::create('salary_transfers', function (\Illuminate\Database\Schema\Blueprint $table) {
                 $table->id('transfer_id');
                 $table->unsignedBigInteger('original_salary_id');
                 $table->unsignedBigInteger('from_teacher_id');
@@ -2354,7 +2355,7 @@ class SalaryController extends Controller
                 'updated_at' => now(),
             ];
 
-            $newSalary = \App\Models\Salary::create($newSalaryData);
+            $newSalary = Salary::create($newSalaryData);
             $newSalaryId = $newSalary->salary_id;
 
             Log::info('Created new salary for beneficiary', [
@@ -2545,7 +2546,7 @@ class SalaryController extends Controller
                 'updated_at' => now(),
             ];
 
-            $newSalary = \App\Models\Salary::create($newSalaryData);
+            $newSalary = Salary::create($newSalaryData);
             $newSalaryId = $newSalary->salary_id;
 
             Log::info('Created new salary for beneficiary with pending transfer', [
@@ -3265,7 +3266,7 @@ class SalaryController extends Controller
      * Show the form for editing a transfer.
      *
      * @param  int  $transfer_id
-     * @return \Illuminate\View\View|\Illuminate\Http\RedirectResponse
+     * @return \Inertia\Response|\Illuminate\Http\RedirectResponse
      */
     public function editTransfer($transfer_id)
     {

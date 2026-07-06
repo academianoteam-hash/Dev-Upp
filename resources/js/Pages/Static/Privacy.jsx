@@ -10,7 +10,7 @@ export default function Privacy() {
 
     return (
         <Layout>
-            <Head title="Privacy Policy - ICT Academy" />
+            <Head title="Privacy Policy - Dev up academy" />
 
             <div className="container py-5" style={{ maxWidth: '800px' }}>
                 <div className="card shadow-sm border-0 p-4 p-md-5">
@@ -18,7 +18,7 @@ export default function Privacy() {
                         <i className="fa-solid fa-shield-halved me-2"></i> Privacy Policy
                     </h1>
 
-                    <p className="lead text-muted">At <strong>ICT Academy</strong>, we value your privacy. This policy explains how we collect, use, and protect your information.</p>
+                    <p className="lead text-muted">At <strong>Dev up academy</strong>, we value your privacy. This policy explains how we collect, use, and protect your information.</p>
 
                     <div className="mt-5">
                         <section className="mb-4">
@@ -58,7 +58,7 @@ export default function Privacy() {
                     </div>
 
                     <footer className="mt-5 pt-4 border-top text-center text-muted small">
-                        &copy; {new Date().getFullYear()} ICT Academy. All rights reserved. <br />
+                        &copy; {new Date().getFullYear()} Dev up academy. All rights reserved. <br />
                         System fully developed by <strong>Omar Mohammad Fathy Tolebah</strong>.
                     </footer>
                 </div>

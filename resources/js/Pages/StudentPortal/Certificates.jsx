@@ -18,7 +18,7 @@ export default function Certificates({ certificates, pendingRequest, student }) 
 
     return (
         <AuthenticatedLayout>
-            <Head title="My Certificates - ICT Academy" />
+            <Head title="My Certificates - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

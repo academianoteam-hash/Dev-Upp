@@ -39,6 +39,7 @@ class NewRolesSeeder extends Seeder
             'activate_students',
             'manage_groups',
             'manage_schedules',
+            'view_schedules',
             'view_courses',
             'create_courses',
             'edit_courses',

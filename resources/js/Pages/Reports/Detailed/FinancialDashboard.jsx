@@ -26,7 +26,7 @@ export default function FinancialDashboard({ initialData }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Financial Reports Detail - ICT Academy" />
+            <Head title="Financial Reports Detail - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

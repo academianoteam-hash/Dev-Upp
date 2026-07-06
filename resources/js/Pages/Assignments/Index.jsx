@@ -29,7 +29,7 @@ export default function AssignmentsIndex({ assignments, filters }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Assignments - ICT Academy" />
+            <Head title="Assignments - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 theme-bg">
                 {/* Header */}

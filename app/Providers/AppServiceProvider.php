@@ -37,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
 
         // ✅ Register Financial Observers
         \App\Models\Group::observe(\App\Observers\GroupObserver::class);
+        \App\Models\Certificate::observe(\App\Observers\CertificateObserver::class);
 
         // ✅ Automatically register ActivityObserver for all models in app/Models
         $modelsPath = app_path('Models');

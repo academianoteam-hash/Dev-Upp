@@ -45,7 +45,7 @@ export default function AssignmentShow({ assignment, submissions }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title={`Assignment: ${assignment.title} - ICT Academy`} />
+            <Head title={`Assignment: ${assignment.title} - Dev up academy`} />
 
             <div className="container-fluid py-4 min-vh-100 theme-bg">
                 {/* Header */}

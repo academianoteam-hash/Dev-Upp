@@ -117,7 +117,7 @@ export default function TakeQuiz({ quiz }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title={`Take Quiz: ${quiz.title} - ICT Academy`} />
+            <Head title={`Take Quiz: ${quiz.title} - Dev up academy`} />
 
             <div className="container-fluid py-4 bg-light min-vh-100">
                 {/* Header Hero Card */}

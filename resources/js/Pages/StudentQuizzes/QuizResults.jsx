@@ -14,7 +14,7 @@ export default function QuizResults({ attempt, correctQuestions, answersByQuesti
 
     return (
         <AuthenticatedLayout>
-            <Head title="Quiz Results - ICT Academy" />
+            <Head title="Quiz Results - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

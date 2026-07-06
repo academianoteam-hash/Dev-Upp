@@ -270,7 +270,7 @@ class FinancialService
      * Create a new invoice inside a DB transaction.
      *
      * @param  array  $data  Validated invoice data.
-     * @return \App\Models\Invoice
+     * @return Invoice
      *
      * @throws \Throwable
      */
@@ -356,14 +356,14 @@ class FinancialService
      *
      * @param  int  $invoiceId
      * @param  array  $data  Validated data: amount, payment_method, notes (optional)
-     * @return \App\Models\Payment
+     * @return Payment
      *
      * @throws \Throwable
      */
     public function recordPayment(int $invoiceId, array $data): Payment
     {
         return DB::transaction(function () use ($invoiceId, $data) {
-            /** @var \App\Models\Invoice $invoice */
+            /** @var Invoice $invoice */
             $invoice = Invoice::lockForUpdate()->findOrFail($invoiceId);
 
             // Guard: prevent over-payment
@@ -417,7 +417,7 @@ class FinancialService
     public function deletePayment(int $paymentId): void
     {
         DB::transaction(function () use ($paymentId) {
-            /** @var \App\Models\Payment $payment */
+            /** @var Payment $payment */
             $payment = Payment::with('invoice')->lockForUpdate()->findOrFail($paymentId);
             $invoice = $payment->invoice;
 

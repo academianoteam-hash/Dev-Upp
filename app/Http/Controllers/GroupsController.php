@@ -51,13 +51,12 @@ class GroupsController extends Controller
         }
 
         // Get status filter from request
-        $statusFilter = $request->get('status', '');
-        $search = $request->get('search', '');
+        $statusFilter = $request->input('status', '');
+        $search = $request->input('search', '');
 
-        // Start query with eager loading
-        $query = Group::select([
+        // Start query with eager loading. Only select `uuid` if the column exists to avoid SQL errors
+        $selectColumns = $this->includeUuidInColumns('groups', [
             'group_id',
-            'uuid',
             'group_name',
             'course_id',
             'subcourse_id',
@@ -67,7 +66,9 @@ class GroupsController extends Controller
             'teacher_percentage',
             'start_date',
             'end_date',
-        ])
+        ]);
+
+        $query = Group::select($selectColumns)
             ->with([
                 'course:course_id,course_name',
                 'subcourse:subcourse_id,subcourse_name,subcourse_number',
@@ -120,9 +121,9 @@ class GroupsController extends Controller
         $groups = $query->orderBy('group_id', 'DESC')
             ->paginate(15);
 
-        $courses = Course::orderBy('course_name')->get(['course_id', 'course_name', 'uuid']);
-        $teachers = Teacher::orderBy('teacher_name')->get(['teacher_id', 'teacher_name', 'salary_percentage', 'uuid']);
-        $students = Student::with('user:id,username,uuid')->orderBy('student_name')->get(['student_id', 'student_name', 'user_id', 'uuid']);
+        $courses = Course::orderBy('course_name')->get($this->includeUuidInColumns('courses', ['course_id', 'course_name']));
+        $teachers = Teacher::orderBy('teacher_name')->get($this->includeUuidInColumns('teachers', ['teacher_id', 'teacher_name', 'salary_percentage']));
+        $students = Student::with($this->relationFieldsString('user', 'users', ['id', 'username']))->orderBy('student_name')->get($this->includeUuidInColumns('students', ['student_id', 'student_name', 'user_id']));
 
         // Pass filter value to view
         return Inertia::render('Groups/Index', [
@@ -152,7 +153,7 @@ class GroupsController extends Controller
 
         // التحقق إذا كان هناك طلب ترقية
         if (request()->has('upgrade_from')) {
-            $upgradeGroupId = request()->get('upgrade_from');
+            $upgradeGroupId = request()->input('upgrade_from');
             $group = Group::with(['students', 'course', 'subcourse', 'teacher'])
                 ->find($upgradeGroupId);
 
@@ -702,9 +703,9 @@ class GroupsController extends Controller
             $group->end_time = $schedule->end_time;
         }
 
-        $courses = Course::orderBy('course_name', 'asc')->get(['course_id', 'course_name', 'uuid']);
-        $teachers = Teacher::orderBy('teacher_name', 'asc')->get(['teacher_id', 'teacher_name', 'salary_percentage', 'uuid']);
-        $students = Student::with('user:id,username,uuid')->orderBy('student_name', 'asc')->get(['student_id', 'student_name', 'user_id', 'uuid']);
+        $courses = Course::orderBy('course_name', 'asc')->get($this->includeUuidInColumns('courses', ['course_id', 'course_name']));
+        $teachers = Teacher::orderBy('teacher_name', 'asc')->get($this->includeUuidInColumns('teachers', ['teacher_id', 'teacher_name', 'salary_percentage']));
+        $students = Student::with($this->relationFieldsString('user', 'users', ['id', 'username']))->orderBy('student_name', 'asc')->get($this->includeUuidInColumns('students', ['student_id', 'student_name', 'user_id']));
         $rooms = Room::orderBy('room_name', 'asc')->get(['room_id', 'room_name']);
 
         return Inertia::render('Groups/Edit', [
@@ -2932,8 +2933,8 @@ class GroupsController extends Controller
     public function fetch(Request $request)
     {
         try {
-            $page = $request->get('page', 1);
-            $search = $request->get('search', '');
+            $page = $request->input('page', 1);
+            $search = $request->input('search', '');
             $limit = 15;
 
             // استخدام select محدد لتقليل البيانات المطلوبة
@@ -3024,7 +3025,7 @@ class GroupsController extends Controller
                 $teacherShare = round(($teacherPercentage / 100) * $totalRevenue, 2);
 
                 // حساب الحالة
-                $status = $this->calculateGroupStatus($group->start_date, $group->end_date, $today);
+                $status = $this->getGroupStatus($group->start_date, $group->end_date);
 
                 // اسم الـ subcourse
                 $subcourseName = $group->subcourse ?
@@ -3093,8 +3094,8 @@ class GroupsController extends Controller
             'subcourse_id' => $group->subcourse_id,
             'teacher_id' => $group->teacher_id,
             'schedule' => $group->schedule,
-            'start_date' => $group->start_date?->format('Y-m-d'),
-            'end_date' => $group->end_date?->format('Y-m-d'),
+            'start_date' => $group->start_date ? Carbon::parse($group->start_date)->format('Y-m-d') : null,
+            'end_date' => $group->end_date ? Carbon::parse($group->end_date)->format('Y-m-d') : null,
             'price' => $group->price,
             'teacher_percentage' => $group->teacher_percentage ?? 0,
             'teacher_share' => $teacherShare,
@@ -3112,6 +3113,11 @@ class GroupsController extends Controller
             if (is_numeric($courseId)) {
                 $course = $courseQuery->where('course_id', $courseId)->first();
             } else {
+                // only attempt uuid lookup when the column exists
+                if (! Schema::hasColumn('courses', 'uuid')) {
+                    return response()->json(['subcourses' => []]);
+                }
+
                 $course = $courseQuery->where('uuid', $courseId)->first();
             }
 
@@ -3151,7 +3157,7 @@ class GroupsController extends Controller
     public function searchStudents(Request $request)
     {
         try {
-            $searchTerm = $request->get('q', '');
+            $searchTerm = $request->input('q', '');
 
             if (empty($searchTerm)) {
                 return response()->json([
@@ -3673,6 +3679,45 @@ class GroupsController extends Controller
         return auth()->user()->role_id == 1; // افترضنا أن 1 هو السوبر أدمن
     }
 
+    /**
+     * Return columns array with `uuid` appended if the given table has the column.
+     */
+    private function includeUuidInColumns(string $table, array $columns): array
+    {
+        try {
+            if (Schema::hasColumn($table, 'uuid')) {
+                // Avoid duplicate if caller already added uuid
+                if (! in_array('uuid', $columns, true)) {
+                    $columns[] = 'uuid';
+                }
+            }
+        } catch (\Exception $e) {
+            // If Schema check fails, return original columns
+        }
+
+        return $columns;
+    }
+
+    /**
+     * Build an eager-load relation field string safely including `uuid` when present on the relation table.
+     * Example result: "user:id,username,uuid"
+     */
+    private function relationFieldsString(string $relation, string $table, array $fields): string
+    {
+        $fieldsList = implode(',', $fields);
+        try {
+            if (Schema::hasColumn($table, 'uuid')) {
+                if (! str_contains($fieldsList, 'uuid')) {
+                    $fieldsList .= ',uuid';
+                }
+            }
+        } catch (\Exception $e) {
+            // ignore
+        }
+
+        return "{$relation}:{$fieldsList}";
+    }
+
     // دالة لإنشاء schedule للجروب مباشرة
     private function createGroupSchedule(Group $group, Request $request)
     {
@@ -3895,13 +3940,18 @@ class GroupsController extends Controller
     /**
      * حساب حالة المجموعة ديناميكياً بناءً على التاريخ
      */
-    private function calculateGroupStatus($startDate, $endDate)
+    private function calculateGroupStatus($startDate, $endDate, $today = null)
     {
         if (! $startDate || ! $endDate) {
             return 'Unknown';
         }
 
-        $today = Carbon::today();
+        if (! $today) {
+            $today = Carbon::today();
+        } elseif (! $today instanceof Carbon) {
+            $today = Carbon::parse($today);
+        }
+
         $start = Carbon::parse($startDate);
         $end = Carbon::parse($endDate);
 
@@ -5775,131 +5825,36 @@ class GroupsController extends Controller
 
     /**
      * دالة للتحقق من تكامل البيانات بعد النقل
+     *
+     
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function verifyTransferIntegrity(Request $request)
+    public function verifyTransferIntegrity(Request $request): \Illuminate\Http\JsonResponse
     {
         try {
-            $studentId = $request->student_id;
-            $fromGroupId = $request->from_group_id;
-            $toGroupId = $request->to_group_id;
+            $studentId = $request->input('student_id');
+            $fromGroupId = $request->input('from_group_id');
+            $toGroupId = $request->input('to_group_id');
 
             $verification = [
-                'student_info' => [],
-                'old_group_info' => [],
-                'new_group_info' => [],
-                'invoices' => [],
-                'salaries' => [],
-                'teacher_payments' => [],
+                'student_info' => $this->buildStudentVerification($studentId),
+                'old_group_info' => $this->buildGroupVerification($fromGroupId, $studentId),
+                'new_group_info' => $this->buildGroupVerification($toGroupId, $studentId),
+                'invoices' => [
+                    'old' => $this->buildInvoiceVerification($fromGroupId, $studentId),
+                    'new' => $this->buildInvoiceVerification($toGroupId, $studentId),
+                ],
+                'salaries' => [
+                    'old' => $this->buildSalaryVerification($fromGroupId),
+                    'new' => $this->buildSalaryVerification($toGroupId),
+                ],
+                'teacher_payments' => $this->buildTeacherPaymentVerification([$fromGroupId, $toGroupId]),
                 'issues' => [],
             ];
 
-            // 1. معلومات الطالب
-            $student = Student::find($studentId);
-            if ($student) {
-                $verification['student_info'] = [
-                    'id' => $student->student_id,
-                    'name' => $student->student_name,
-                ];
-            }
-
-            // 2. معلومات المجموعة القديمة
-            $fromGroup = Group::with(['students', 'teacher'])->find($fromGroupId);
-            if ($fromGroup) {
-                $verification['old_group_info'] = [
-                    'id' => $fromGroup->group_id,
-                    'name' => $fromGroup->group_name,
-                    'teacher' => $fromGroup->teacher->teacher_name ?? 'N/A',
-                    'student_count' => $fromGroup->students->count(),
-                ];
-
-                // فواتير المجموعة القديمة
-                $oldInvoices = Invoice::where('group_id', $fromGroupId)
-                    ->where('student_id', $studentId)
-                    ->get();
-
-                $verification['invoices']['old'] = $oldInvoices->map(function ($invoice) {
-                    return [
-                        'id' => $invoice->invoice_id,
-                        'number' => $invoice->invoice_number,
-                        'status' => $invoice->status,
-                        'amount' => $invoice->amount,
-                        'paid' => $invoice->amount_paid,
-                    ];
-                });
-            }
-
-            // 3. معلومات المجموعة الجديدة
-            $toGroup = Group::with(['students', 'teacher'])->find($toGroupId);
-            if ($toGroup) {
-                $verification['new_group_info'] = [
-                    'id' => $toGroup->group_id,
-                    'name' => $toGroup->group_name,
-                    'teacher' => $toGroup->teacher->teacher_name ?? 'N/A',
-                    'student_count' => $toGroup->students->count(),
-                ];
-
-                // فواتير المجموعة الجديدة
-                $newInvoices = Invoice::where('group_id', $toGroupId)
-                    ->where('student_id', $studentId)
-                    ->get();
-
-                $verification['invoices']['new'] = $newInvoices->map(function ($invoice) {
-                    return [
-                        'id' => $invoice->invoice_id,
-                        'number' => $invoice->invoice_number,
-                        'status' => $invoice->status,
-                        'amount' => $invoice->amount,
-                        'paid' => $invoice->amount_paid,
-                    ];
-                });
-            }
-
-            // 4. التحقق من الرواتب
-            if ($fromGroup) {
-                $fromSalary = Salary::where('group_id', $fromGroupId)->first();
-                if ($fromSalary) {
-                    $verification['salaries']['old'] = [
-                        'id' => $fromSalary->salary_id,
-                        'teacher_share' => $fromSalary->teacher_share,
-                        'status' => $fromSalary->status,
-                    ];
-                }
-            }
-
-            if ($toGroup) {
-                $toSalary = Salary::where('group_id', $toGroupId)->first();
-                if ($toSalary) {
-                    $verification['salaries']['new'] = [
-                        'id' => $toSalary->salary_id,
-                        'teacher_share' => $toSalary->teacher_share,
-                        'status' => $toSalary->status,
-                    ];
-                }
-            }
-
-            // 5. التحقق من مدفوعات المدرسين
-            $allSalaries = Salary::whereIn('group_id', [$fromGroupId, $toGroupId])->get();
-            $salaryIds = $allSalaries->pluck('salary_id')->toArray();
-
-            if (! empty($salaryIds)) {
-                $teacherPayments = DB::table('teacher_payments')
-                    ->whereIn('salary_id', $salaryIds)
-                    ->get();
-
-                $verification['teacher_payments'] = $teacherPayments->map(function ($payment) {
-                    return [
-                        'payment_id' => $payment->payment_id,
-                        'salary_id' => $payment->salary_id,
-                        'amount' => $payment->amount,
-                        'payment_date' => $payment->payment_date,
-                    ];
-                });
-            }
-
-            // 6. البحث عن المشاكل
             if ($verification['invoices']['old']->count() > 0) {
                 $activeOldInvoices = $verification['invoices']['old']->filter(function ($inv) {
-                    return $inv['status'] != 'cancelled';
+                    return $inv['status'] !== 'cancelled';
                 });
 
                 if ($activeOldInvoices->count() > 0) {
@@ -5907,7 +5862,7 @@ class GroupsController extends Controller
                 }
             }
 
-            if ($verification['invoices']['new']->count() == 0) {
+            if ($verification['invoices']['new']->count() === 0) {
                 $verification['issues'][] = 'لا توجد فواتير في المجموعة الجديدة';
             }
 
@@ -5916,12 +5871,106 @@ class GroupsController extends Controller
                 'verification' => $verification,
                 'has_issues' => count($verification['issues']) > 0,
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Error during verification: '.$e->getMessage(),
             ], 500);
         }
+    }
+
+    private function buildStudentVerification($studentId): array
+    {
+        $student = Student::find($studentId);
+
+        if (! $student) {
+            return [];
+        }
+
+        return [
+            'id' => $student->student_id,
+            'name' => $student->student_name,
+        ];
+    }
+
+    private function buildGroupVerification($groupId, $studentId): array
+    {
+        $group = Group::with(['students', 'teacher'])->find($groupId);
+
+        if (! $group) {
+            return [];
+        }
+
+        return [
+            'id' => $group->group_id,
+            'name' => $group->group_name,
+            'teacher' => $group->teacher->teacher_name ?? 'N/A',
+            'student_count' => $group->students->count(),
+        ];
+    }
+
+    private function buildInvoiceVerification($groupId, $studentId)
+    {
+        if (! $groupId || ! $studentId) {
+            return collect();
+        }
+
+        $invoices = Invoice::where('group_id', $groupId)
+            ->where('student_id', $studentId)
+            ->get();
+
+        return $invoices->map(function ($invoice) {
+            return [
+                'id' => $invoice->invoice_id,
+                'number' => $invoice->invoice_number,
+                'status' => $invoice->status,
+                'amount' => $invoice->amount,
+                'paid' => $invoice->amount_paid,
+            ];
+        });
+    }
+
+    private function buildSalaryVerification($groupId): ?array
+    {
+        if (! $groupId) {
+            return null;
+        }
+
+        $salary = Salary::where('group_id', $groupId)->first();
+
+        if (! $salary) {
+            return null;
+        }
+
+        return [
+            'id' => $salary->salary_id,
+            'teacher_share' => $salary->teacher_share,
+            'status' => $salary->status,
+        ];
+    }
+
+    private function buildTeacherPaymentVerification(array $groupIds)
+    {
+        $salaryIds = Salary::whereIn('group_id', $groupIds)
+            ->pluck('salary_id')
+            ->filter()
+            ->toArray();
+
+        if (empty($salaryIds)) {
+            return collect();
+        }
+
+        $teacherPayments = DB::table('teacher_payments')
+            ->whereIn('salary_id', $salaryIds)
+            ->get();
+
+        return $teacherPayments->map(function ($payment) {
+            return [
+                'payment_id' => $payment->payment_id,
+                'salary_id' => $payment->salary_id,
+                'amount' => $payment->amount,
+                'payment_date' => $payment->payment_date,
+            ];
+        });
     }
 }

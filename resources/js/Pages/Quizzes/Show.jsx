@@ -17,7 +17,7 @@ export default function QuizShow({ quiz }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Quiz Details - ICT Academy" />
+            <Head title="Quiz Details - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 theme-card">
                 {/* Header */}

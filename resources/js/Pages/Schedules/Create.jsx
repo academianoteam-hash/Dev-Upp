@@ -191,7 +191,7 @@ export default function SchedulesCreate({ activeGroups, rooms, days }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Create Schedule - ICT Academy" />
+            <Head title="Create Schedule - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

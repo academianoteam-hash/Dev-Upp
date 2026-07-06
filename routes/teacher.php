@@ -8,7 +8,7 @@ use App\Http\Controllers\TeachersController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:teacher|admin|super-admin'])->group(function () {
-    Route::get('/teacher-dashboard', [TeachersController::class, 'dashboard'])->name('teacher.dashboard');
+    Route::get('/teacher-dashboard', function () { return redirect()->route('dashboard'); })->name('teacher.dashboard');
 
     // Assignments Grading
     Route::get('/view_submissions', [\App\Http\Controllers\AssignmentsController::class, 'index'])->name('assignments.view_submissions');

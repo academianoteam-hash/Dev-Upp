@@ -39,10 +39,10 @@ class RegistrationController extends Controller
             ];
 
             // 3. If a specific student_id is present, try to fetch from database
-            $studentId = $request->get('student_id') ?? session('student_id');
+            $studentId = $request->input('student_id') ?? session('student_id');
             if ($studentId && $studentId !== 'N/A') {
                 try {
-                    $student = Student::with(['user', 'user.profile', 'preferredCourse'])->find($studentId);
+                    $student = Student::with(['user', 'user.profile'])->find($studentId);
 
                     if ($student) {
                         $studentData = [
@@ -91,7 +91,8 @@ class RegistrationController extends Controller
         ]);
 
         return Inertia::render('Auth/RegistrationSuccess', [
-            'studentData' => $studentData
+            'studentData' => $studentData,
+            'sendEmailJsNotification' => session()->pull('send_emailjs_notification', false),
         ]);
     }
 }

@@ -91,7 +91,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                 subtitle: Text('الكورس: ${g['course'] != null ? g['course']['course_name'] : 'غير محدد'}'),
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               ),
-            )).toList(),
+            )),
             if (groups.isEmpty)
               const Center(child: Padding(
                 padding: EdgeInsets.all(20.0),

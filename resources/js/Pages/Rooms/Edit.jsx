@@ -18,7 +18,7 @@ export default function EditRoom({ room, activeSchedulesCount, totalSchedulesCou
 
     return (
         <AuthenticatedLayout>
-            <Head title={`Edit Room: ${room.room_name} - ICT Academy`} />
+            <Head title={`Edit Room: ${room.room_name} - Dev up academy`} />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

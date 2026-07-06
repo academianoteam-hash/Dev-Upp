@@ -181,8 +181,8 @@ class TeachersController extends Controller
 
     public function fetchTeachers(Request $request)
     {
-        $page = $request->get('page', 1);
-        $search = $request->get('search', '');
+        $page = $request->input('page', 1);
+        $search = $request->input('search', '');
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
@@ -283,7 +283,7 @@ class TeachersController extends Controller
         $teacherId = Auth::id();
 
         // Get teacher details
-        $teacher = \App\Models\Teacher::with(['user'])->where('user_id', $teacherId)->first();
+        $teacher = Teacher::with(['user'])->where('user_id', $teacherId)->first();
 
         if (!$teacher) {
             // Check if user is an admin - if so, redirect them to the standard dashboard

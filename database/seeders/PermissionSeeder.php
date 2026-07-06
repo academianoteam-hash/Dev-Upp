@@ -19,6 +19,9 @@ class PermissionSeeder extends Seeder
 
         // 1. Define Permissions
         $permissions = [
+            // System Dashboard
+            'view_dashboard',
+
             // Academy Core
             'view_courses', 'manage_courses',
             'view_students', 'manage_students',
@@ -46,7 +49,7 @@ class PermissionSeeder extends Seeder
         ];
 
         foreach ($permissions as $permission) {
-            Permission::findOrCreate($permission);
+            Permission::findOrCreate($permission, 'web');
         }
 
         // 2. Ensure Roles Exist

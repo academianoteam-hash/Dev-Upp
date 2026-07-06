@@ -7,7 +7,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::middleware('throttle:10,1')->group(function () {
+    Route::middleware('throttle:60,1')->group(function () {
         Route::get('/register', [UserController::class, 'showRegistrationForm'])->name('register');
         Route::post('/register', [UserController::class, 'registerStudent'])->name('register.submit');
         Route::post('/login', [AuthController::class, 'login'])->name('login.post');

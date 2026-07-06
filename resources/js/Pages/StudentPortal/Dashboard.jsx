@@ -1,5 +1,5 @@
 import React from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import StudentWiFiCheckIn from '@/Components/StudentWiFiCheckIn';
 import { useState } from 'react';
@@ -16,9 +16,27 @@ export default function StudentDashboard({
     certificates,
     pendingRequest
 }) {
+    const { auth } = usePage().props;
     const [activeSession, setActiveSession] = useState(null);
     const [showWiFiModal, setShowWiFiModal] = useState(false);
     const [processingAttendance, setProcessingAttendance] = useState(null);
+
+    const userPermissions = Array.isArray(auth?.user?.permissions) ? auth.user.permissions : [];
+    const hasPermission = (permission) => {
+        if (auth?.user?.isAdminFull || auth?.user?.role?.toLowerCase() === 'super-admin' || auth?.user?.role?.toLowerCase() === 'admin') {
+            return true;
+        }
+        return userPermissions.includes(permission);
+    };
+
+    const accessSections = [
+        { key: 'sessions', label: 'Sessions', icon: 'fa-calendar-alt', visible: true, href: route('student.my_sessions') },
+        { key: 'materials', label: 'Materials', icon: 'fa-folder-open', visible: recentMaterials?.length > 0 || hasPermission('view_materials') || hasPermission('view_courses'), href: route('student.materials.index') },
+        { key: 'payments', label: 'Payments', icon: 'fa-wallet', visible: Boolean(invoiceSummary) || hasPermission('view_financials') || hasPermission('view_payments'), href: route('student.payments.index') },
+        { key: 'assignments', label: 'Assignments', icon: 'fa-tasks', visible: (soonAssignments?.length > 0) || hasPermission('view_assignments'), href: route('student.assignments') },
+        { key: 'quizzes', label: 'Quizzes', icon: 'fa-question-circle', visible: (upcomingQuizzes?.length > 0) || hasPermission('view_quizzes'), href: route('student.my_quizzes') },
+        { key: 'certificates', label: 'Certificates', icon: 'fa-certificate', visible: (certificates?.length > 0) || hasPermission('view_certificates'), href: route('student.certificates.index') },
+    ].filter(section => section.visible);
 
     const handleOpenCheckIn = (session) => {
         setActiveSession(session);
@@ -52,7 +70,7 @@ export default function StudentDashboard({
 
     return (
         <AuthenticatedLayout>
-            <Head title="Student Dashboard - ICT Academy" />
+            <Head title="Student Dashboard - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Welcome Header */}
@@ -106,6 +124,42 @@ export default function StudentDashboard({
                                         <h3 className="fw-bold mb-1">{certificates.length}</h3>
                                         <p className="text-muted mb-0 small fw-semibold text-uppercase letter-spacing-1">Certificates</p>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Access & Permissions */}
+                        <div className="card border-0 rounded-4 shadow-sm mb-4 overflow-hidden">
+                            <div className="card-body p-4 bg-white">
+                                <div className="d-flex align-items-center justify-content-between mb-3">
+                                    <h5 className="mb-0 fw-bold"><i className="fas fa-shield-alt text-primary me-2"></i>My Access</h5>
+                                    <span className="badge bg-primary rounded-pill px-3 py-2 fw-semibold">Permissions</span>
+                                </div>
+
+                                <div className="d-flex flex-wrap gap-2 mb-3">
+                                    {userPermissions.length > 0 ? userPermissions.map((permission, idx) => (
+                                        <span key={idx} className="badge bg-light text-dark border rounded-pill px-3 py-2">
+                                            <i className="fas fa-check-circle text-success me-1"></i>{permission}
+                                        </span>
+                                    )) : (
+                                        <span className="text-muted small">No extra permissions assigned.</span>
+                                    )}
+                                </div>
+
+                                <div className="row g-2">
+                                    {accessSections.map((section) => (
+                                        <div key={section.key} className="col-sm-6">
+                                            <Link href={section.href} className="text-decoration-none">
+                                                <div className="border rounded-3 p-3 bg-light-subtle h-100 transition hover-shadow">
+                                                    <div className="d-flex align-items-center gap-2 mb-1">
+                                                        <i className={`fas ${section.icon} text-primary`}></i>
+                                                        <span className="fw-semibold text-dark">{section.label}</span>
+                                                    </div>
+                                                    <small className="text-muted">Open this module</small>
+                                                </div>
+                                            </Link>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
                         </div>

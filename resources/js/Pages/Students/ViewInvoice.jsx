@@ -78,7 +78,7 @@ export default function ViewInvoice({ invoice, remainingBalance, payments, disco
                                         <div className="col-md-6 text-md-end mt-5 mt-md-0">
                                             <label className="text-muted smaller fw-bold mb-3 d-block">GROUP / COURSE</label>
                                             <h5 className="fw-bold mb-1">{invoice.group?.group_name || 'Individual Session'}</h5>
-                                            <p className="text-muted mb-0">{invoice.group?.course?.course_name || 'ICT Academy'}</p>
+                                            <p className="text-muted mb-0">{invoice.group?.course?.course_name || 'Dev up academy'}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -172,7 +172,7 @@ export default function ViewInvoice({ invoice, remainingBalance, payments, disco
                                 {/* Footer Information */}
                                 <div className="p-5 text-center text-muted">
                                     <p className="mb-1 small">Thank you for your business! If you have any questions about this invoice, please contact support.</p>
-                                    <p className="mb-0 smaller fw-bold">ICT ACADEMY | WWW.ICT-ACADEMMY.COM</p>
+                                    <p className="mb-0 smaller fw-bold">Dev up academy | WWW.ICT-ACADEMMY.COM</p>
                                 </div>
                             </div>
                         </div>

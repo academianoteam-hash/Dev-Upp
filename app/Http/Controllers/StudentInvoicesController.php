@@ -6,13 +6,16 @@ use App\Models\Group;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\User;
+use App\Traits\StudentAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use App\Support\OptionalUuid;
 
 class StudentInvoicesController extends Controller
 {
+    use StudentAccess;
     /**
      * Display student invoices page (Admin View).
      */
@@ -63,8 +66,8 @@ class StudentInvoicesController extends Controller
             $totalPaid = $invoices->sum('amount_paid');
             $totalBalance = $totalAmount - $totalPaid;
 
-            // Get groups for dropdown
-            $groups = Group::orderBy('group_name')->get(['group_id', 'group_name', 'uuid']);
+            // Get groups for dropdown (include uuid only if present)
+            $groups = Group::orderBy('group_name')->get(OptionalUuid::includeUuid('groups', ['group_id', 'group_name']));
 
             return Inertia::render('Students/Invoices', [
                 'student' => $student,
@@ -125,13 +128,13 @@ class StudentInvoicesController extends Controller
      */
     public function studentInvoices(Request $request)
     {
-        $user = Auth::user();
+        $user = $this->currentUser();
         if (!$user || !$user->is_active || !$user->isStudent()) {
             return redirect()->route('dashboard')->with('error', 'Unauthorized access');
         }
 
         try {
-            $student = Student::where('user_id', $user->id)->firstOrFail();
+            $student = $this->requireStudentProfile();
 
             $invoices = Invoice::with('group')
                 ->where('student_id', $student->student_id)

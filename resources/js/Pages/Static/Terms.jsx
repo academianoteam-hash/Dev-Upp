@@ -10,7 +10,7 @@ export default function Terms() {
 
     return (
         <Layout>
-            <Head title="Terms of Service - ICT Academy" />
+            <Head title="Terms of Service - Dev up academy" />
 
             <div className="container py-5" style={{ maxWidth: '800px' }}>
                 <div className="card shadow-sm border-0 p-4 p-md-5">
@@ -18,7 +18,7 @@ export default function Terms() {
                         <i className="fa-solid fa-file-contract me-2"></i> Terms of Service
                     </h1>
 
-                    <p className="lead text-muted">Welcome to <strong>ICT Academy</strong>. By accessing or using our website, you agree to the following terms and conditions.</p>
+                    <p className="lead text-muted">Welcome to <strong>Dev up academy</strong>. By accessing or using our website, you agree to the following terms and conditions.</p>
 
                     <div className="mt-5">
                         <section className="mb-4">
@@ -33,12 +33,12 @@ export default function Terms() {
 
                         <section className="mb-4">
                             <h5 className="fw-bold text-dark">3. Intellectual Property</h5>
-                            <p className="text-secondary">All content, including text, images, and code, is owned by ICT Academy and protected by copyright laws.</p>
+                            <p className="text-secondary">All content, including text, images, and code, is owned by Dev up academy and protected by copyright laws.</p>
                         </section>
 
                         <section className="mb-4">
                             <h5 className="fw-bold text-dark">4. Limitation of Liability</h5>
-                            <p className="text-secondary">ICT Academy is not liable for any damages resulting from the use of our website or inability to access it.</p>
+                            <p className="text-secondary">Dev up academy is not liable for any damages resulting from the use of our website or inability to access it.</p>
                         </section>
 
                         <section className="mb-4">
@@ -58,7 +58,7 @@ export default function Terms() {
                     </div>
 
                     <footer className="mt-5 pt-4 border-top text-center text-muted small">
-                        &copy; {new Date().getFullYear()} ICT Academy. All rights reserved. <br />
+                        &copy; {new Date().getFullYear()} Dev up academy. All rights reserved. <br />
                         System fully developed by <strong>Omar Mohammad Fathy Tolebah</strong>.
                     </footer>
                 </div>

@@ -24,7 +24,7 @@ export default function QuizAttempts({ quiz, attempts }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title={`محاولات: ${quiz.title} - ICT Academy`} />
+            <Head title={`محاولات: ${quiz.title} - Dev up academy`} />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

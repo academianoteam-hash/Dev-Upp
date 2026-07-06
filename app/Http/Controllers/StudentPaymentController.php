@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Student;
+use App\Traits\StudentAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB; // أضف هذا السطر
@@ -13,18 +14,17 @@ use Inertia\Inertia;
 
 class StudentPaymentController extends Controller
 {
+    use StudentAccess;
+
     /**
      * Display a listing of the student's invoices (Student View).
      */
     public function index(Request $request)
     {
-        $user = Auth::user();
-        if (! $user->isStudent()) {
-            return redirect()->route('dashboard')->with('error', 'Unauthorized access');
-        }
+        $user = $this->requireStudent();
 
         try {
-            $student = Student::where('user_id', $user->id)->firstOrFail();
+            $student = $this->requireStudentProfile();
 
             $invoices = Invoice::with('group')
                 ->where('student_id', $student->student_id)
@@ -64,13 +64,10 @@ class StudentPaymentController extends Controller
      */
     public function history(Request $request)
     {
-        $user = Auth::user();
-        if (! $user->isStudent()) {
-            return redirect()->route('dashboard')->with('error', 'Unauthorized access');
-        }
+        $this->requireStudent();
 
         try {
-            $student = Student::where('user_id', $user->id)->firstOrFail();
+            $student = $this->requireStudentProfile();
 
             $payments = Payment::whereHas('invoice', function($query) use ($student) {
                     $query->where('student_id', $student->student_id);

@@ -17,7 +17,7 @@ export default function ConfirmPassword() {
 
     return (
         <div className="premium-auth-container min-vh-100 d-flex align-items-center justify-content-center p-4">
-            <Head title="Confirm Password | ICT Academy" />
+            <Head title="Confirm Password | Dev up academy" />
 
             {/* Abstract Background Shapes */}
             <div className="bg-shape shape-1"></div>
@@ -28,7 +28,7 @@ export default function ConfirmPassword() {
 
                 <div className="text-center mb-4 pb-2">
                     <div className="logo-pulse-wrapper mb-3 mx-auto shadow-sm rounded-circle d-flex align-items-center justify-content-center bg-white" style={{ width: '80px', height: '80px', padding: '10px' }}>
-                        <img src="/img/ictlogo1.png" alt="Academy Logo" className="img-fluid" style={{ objectFit: 'contain', width: '100%', height: '100%' }} />
+                        <img src="/img/dev_up_logo.png" alt="Academy Logo" className="img-fluid" style={{ objectFit: 'contain', width: '100%', height: '100%' }} />
                     </div>
                     <h2 className="fw-900 mb-1 text-dark" style={{ letterSpacing: '-0.5px' }}>Confirm Password</h2>
                     <p className="text-secondary small">This is a secure area of the application. Please confirm your password before continuing.</p>

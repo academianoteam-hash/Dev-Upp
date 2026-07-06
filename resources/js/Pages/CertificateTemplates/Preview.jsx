@@ -53,7 +53,7 @@ export default function CertificateTemplatePreview({ sampleCertificate }) {
                                     <div className="border-bottom border-dark px-4 pb-1 mb-2 fw-bold" style={{ fontFamily: 'serif' }}>
                                         Academic Director
                                     </div>
-                                    <small className="text-muted d-block text-uppercase">ICT Academy Authority</small>
+                                    <small className="text-muted d-block text-uppercase">Dev up academy Authority</small>
                                 </div>
                             </div>
                         </div>

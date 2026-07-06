@@ -20,10 +20,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use App\Support\OptionalUuid;
 
 class SessionsController extends Controller
 {
-    public function show(Request $request, $id)
+    public function __invoke(Request $request, $id)
     {
         $user = auth()->user();
         // Check if user is teacher or admin
@@ -32,13 +33,12 @@ class SessionsController extends Controller
         }
 
         // Get session with group - support both numeric ID and UUID
-        $query = Session::with('group.course', 'group.teacher');
-        if (is_numeric($id)) {
-            $query->where('session_id', $id);
-        } else {
-            $query->where('uuid', $id);
-        }
-        $session = $query->first();
+        $session = OptionalUuid::applyIdOrUuidFilter(
+            Session::with('group.course', 'group.teacher'),
+            'session_id',
+            'sessions',
+            $id
+        )->first();
 
         if (! $session) {
             abort(404, 'Session not found');
@@ -135,9 +135,12 @@ class SessionsController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $session = Session::with('group')
-            ->when(is_numeric($id), fn($q) => $q->where('session_id', $id), fn($q) => $q->where('uuid', $id))
-            ->firstOrFail();
+        $session = OptionalUuid::applyIdOrUuidFilter(
+            Session::with('group'),
+            'session_id',
+            'sessions',
+            $id
+        )->firstOrFail();
 
         // Check if teacher owns this group (if not admin)
         if ($user->isTeacher() && (! $user->teacher || $session->group->teacher_id != $user->teacher->teacher_id)) {
@@ -255,9 +258,12 @@ class SessionsController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $session = Session::with('group.course', 'group.teacher')
-            ->when(is_numeric($id), fn($q) => $q->where('session_id', $id), fn($q) => $q->where('uuid', $id))
-            ->firstOrFail();
+        $session = OptionalUuid::applyIdOrUuidFilter(
+            Session::with('group.course', 'group.teacher'),
+            'session_id',
+            'sessions',
+            $id
+        )->firstOrFail();
 
         // Check if teacher owns this group (if not admin)
         if ($user->isTeacher() && (! $user->teacher || $session->group->teacher_id != $user->teacher->teacher_id)) {
@@ -273,9 +279,9 @@ class SessionsController extends Controller
     public function destroy($id)
     {
         try {
-            $session = Session::when(is_numeric($id), fn($q) => $q->where('session_id', $id), fn($q) => $q->where('uuid', $id))
-            ->firstOrFail();
-        $group = $session->group;
+            $session = OptionalUuid::applyIdOrUuidFilter(Session::query(), 'session_id', 'sessions', $id)
+                ->firstOrFail();
+            $group = $session->group;
 
             $user = auth()->user();
             // Check permissions

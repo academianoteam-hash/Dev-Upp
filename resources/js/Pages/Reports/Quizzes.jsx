@@ -45,7 +45,7 @@ export default function QuizReports({
 
     return (
         <AuthenticatedLayout>
-            <Head title="Quiz Reports - ICT Academy" />
+            <Head title="Quiz Reports - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

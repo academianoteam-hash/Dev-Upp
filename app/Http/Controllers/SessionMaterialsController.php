@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Session;
 use App\Models\SessionMaterial;
+use App\Support\OptionalUuid;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -13,7 +14,7 @@ class SessionMaterialsController extends Controller
     // Store uploaded material
     public function store(Request $request, $sessionId)
     {
-        $session = Session::when(is_numeric($sessionId), fn($q) => $q->where('session_id', $sessionId), fn($q) => $q->where('uuid', $sessionId))->firstOrFail();
+        $session = OptionalUuid::applyIdOrUuidFilter(Session::query(), 'session_id', 'sessions', $sessionId)->firstOrFail();
 
         // Only admins or the group teacher may upload
         if (! in_array(auth()->user()->role_id, [1, 2])) {

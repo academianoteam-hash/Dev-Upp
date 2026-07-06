@@ -58,7 +58,7 @@ export default function StudentReports({
 
     return (
         <AuthenticatedLayout>
-            <Head title="Student Reports - ICT Academy" />
+            <Head title="Student Reports - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

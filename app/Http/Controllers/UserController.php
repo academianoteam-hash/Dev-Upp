@@ -5,13 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\AdminType;
 use App\Models\AuditLog;
 use App\Models\Department;
-use App\Models\PlacementExam;
 use App\Models\Profile;
 use App\Models\Role;
 use App\Models\Student;
+use App\Models\StudentMeta;
 use App\Models\Teacher;
 use App\Models\User;
-use App\Models\UserNote;
 use App\Traits\Impersonate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,7 +43,7 @@ class UserController extends Controller
 
                 // For cross-namespace redirects (like going to /student-dashboard),
                 // Inertia::location forces a full page reload which is safer after impersonation.
-                return \Inertia\Inertia::location($redirectUrl);
+                return Inertia::location($redirectUrl);
             } else {
                 return redirect()->back()->with('error', 'ليس لديك صلاحية لانتحال هذا المستخدم');
             }
@@ -89,7 +88,7 @@ class UserController extends Controller
                 // Return Inertia location because logging out from the impersonated user 
                 // and logging back into the admin often requires full reload of permissions 
                 // to correctly enter another dashboard.
-                return \Inertia\Inertia::location(route('dashboard'));
+                return Inertia::location(route('dashboard'));
             } else {
                 return redirect()->back()
                     ->with('error', 'لم تكن تنتحل هوية أحد');
@@ -267,7 +266,7 @@ class UserController extends Controller
     public function getStudentsByCourse($courseId)
     {
         try {
-            $students = \App\Models\Student::where(function ($query) use ($courseId) {
+            $students = Student::where(function ($query) use ($courseId) {
                 // طلاب ليس لديهم مجموعات انتظار نشطة
                 $query->whereDoesntHave('waitingStudents', function ($q) {
                     $q->whereIn('status', ['waiting', 'contacted', 'approved']);
@@ -848,21 +847,12 @@ class UserController extends Controller
 
             // 5. تسجيل معلومات إضافية في جدول خاص أو في notes
             if ($request->filled('message')) {
-                UserNote::create([
-                    'user_id' => $user->id,
-                    'note' => 'ملاحظة من نموذج التسجيل: '.$request->message,
-                    'created_by' => 1, // أو null إذا كان تسجيل ذاتي
-                ]);
+                Log::info('Registration message for user '.$user->id.': '.$request->message);
             }
 
             // 6. إذا كان هناك تقييم امتحان تحديد مستوى (للبامين فقط)
             if (auth()->check() && auth()->user()->isAdmin() && $request->filled('placement_exam_grade')) {
-                PlacementExam::create([
-                    'student_id' => $student->student_id,
-                    'grade' => $request->placement_exam_grade,
-                    'exam_date' => now(),
-                    'admin_id' => \Auth::id(),
-                ]);
+                Log::info('Placement exam grade submitted for user '.$user->id.': '.$request->placement_exam_grade);
             }
 
             // 7. إذا كان هناك اختيار لمجموعة انتظار (للبامين فقط)
@@ -1082,11 +1072,11 @@ class UserController extends Controller
             ]);
 
             // 8. حفظ الكورس المفضل في student_meta
-            \App\Models\StudentMeta::setValue($student->student_id, 'preferred_course_id', $request->course_id);
-            \App\Models\StudentMeta::setValue($student->student_id, 'preferred_course_name', $courseName);
+            StudentMeta::setValue($student->student_id, 'preferred_course_id', $request->course_id);
+            StudentMeta::setValue($student->student_id, 'preferred_course_name', $courseName);
 
             // 9. حفظ نسخة من البيانات في student_meta أيضاً
-            \App\Models\StudentMeta::create([
+            StudentMeta::create([
                 'student_id' => $student->student_id,
                 'meta_key' => 'registration_data',
                 'meta_value' => json_encode($studentDataForSession, JSON_UNESCAPED_UNICODE),
@@ -1206,7 +1196,7 @@ class UserController extends Controller
             ]);
 
             // تحديث الـ meta
-            \App\Models\StudentMeta::setValue(
+            StudentMeta::setValue(
                 $user->student->student_id,
                 'preferred_course_id',
                 $request->course_id
@@ -1288,7 +1278,7 @@ class UserController extends Controller
         // جلب الكورسات لعرضها في الفلترة
         $courses = \App\Models\Course::orderBy('course_name')->get();
 
-        return \Inertia::render('Users/PendingStudents', [
+        return Inertia::render('Users/PendingStudents', [
             'pendingStudents' => $pendingStudents,
             'courses' => $courses,
             'filters' => $request->only(['search', 'course_id', 'date_from', 'date_to'])
@@ -1321,8 +1311,8 @@ class UserController extends Controller
         \DB::beginTransaction();
         try {
             // 1. تفعيل اليوزر
-            /** @var \App\Models\User $user */
-            /** @var \App\Models\User $user */
+            /** @var User $user */
+            /** @var User $user */
             $user->update([
                 'is_active' => 1,
             ]);
@@ -1335,7 +1325,7 @@ class UserController extends Controller
                 ]);
 
                 // 3. جلب بيانات الكورس المفضل
-                $preferredCourseId = \App\Models\StudentMeta::where('student_id', $student->student_id)
+                $preferredCourseId = StudentMeta::where('student_id', $student->student_id)
                     ->where('meta_key', 'preferred_course_id')
                     ->first();
 
@@ -1483,7 +1473,7 @@ class UserController extends Controller
             }
 
             // تسجيل سبب الرفض في الـ meta
-            \App\Models\StudentMeta::create([
+            StudentMeta::create([
                 'student_id' => $user->student->student_id,
                 'meta_key' => 'rejection_data',
                 'meta_value' => [
@@ -1648,8 +1638,8 @@ class UserController extends Controller
 
             // تحديث حالة الطالب إذا كان غير مفعل
             if ($user->is_active == 0) {
-                /** @var \App\Models\User $user */
-            /** @var \App\Models\User $user */
+                /** @var User $user */
+            /** @var User $user */
             $user->update(['is_active' => 1]);
                 if ($studentRecord) {
                     $studentRecord->update(['status' => 'active']);
@@ -2274,8 +2264,8 @@ class UserController extends Controller
     public function getUser(User $user)
     {
         $user->load(['role', 'profile', 'adminType']);
-        $roles = \App\Models\Role::all();
-        $adminTypes = \App\Models\AdminType::all();
+        $roles = Role::all();
+        $adminTypes = AdminType::all();
 
         return response()->json([
             'success' => true,
@@ -2462,7 +2452,7 @@ class UserController extends Controller
             if ($user->student) {
                 // حذف بيانات student_meta المرتبطة
                 if (class_exists('\App\Models\StudentMeta')) {
-                    \App\Models\StudentMeta::where('student_id', $user->student->student_id)->delete();
+                    StudentMeta::where('student_id', $user->student->student_id)->delete();
                 }
 
                 // تصحيح: حذف الحجوزات المرتبطة بالطالب
@@ -2564,7 +2554,7 @@ class UserController extends Controller
     {
         try {
             $baseRoleName = match ((int) $roleId) {
-                1 => ($adminTypeId ? \App\Models\AdminType::find($adminTypeId)?->name === 'full' : false)
+                1 => ($adminTypeId ? AdminType::find($adminTypeId)?->name === 'full' : false)
                     ? 'super-admin'
                     : 'admin',
                 2 => 'teacher',

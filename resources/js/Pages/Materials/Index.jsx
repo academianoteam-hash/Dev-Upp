@@ -49,7 +49,7 @@ export default function MaterialsIndex({ materials, sort: currentSort }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="My Materials - ICT Academy" />
+            <Head title="My Materials - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

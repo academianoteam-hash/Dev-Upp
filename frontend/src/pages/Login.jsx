@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { LogIn, User, Lock, Loader2 } from 'lucide-react';
 import api from '../api';
 
@@ -18,8 +18,8 @@ export default function Login() {
       const response = await api.post('/login', { email, password });
       if (response.data.status === 'success') {
         const { access_token, user } = response.data.data;
-        localStorage.setItem('token', access_token);
-        localStorage.setItem('user', JSON.stringify(user));
+        sessionStorage.setItem('token', access_token);
+        sessionStorage.setItem('user', JSON.stringify(user));
         
         if (user.role === 'student' || user.role === 'student-web') {
           navigate('/student');
@@ -38,14 +38,14 @@ export default function Login() {
   };
 
   return (
-    <div className="app-container" style={{ alignItems: 'center', justifyContent: 'center' }}>
-      <div className="glass-panel animate-fade-in" style={{ width: '100%', maxWidth: '400px', padding: '2.5rem' }}>
+    <div className="al-root al-dark" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="card-soft card-3d animate-fade-in" style={{ width: '100%', maxWidth: '400px', margin: '1rem', padding: '2.5rem' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '60px', height: '60px', borderRadius: '15px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2))', border: '1px solid rgba(139, 92, 246, 0.3)', marginBottom: '1rem' }}>
-            <LogIn size={32} color="#8b5cf6" />
+          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '60px', height: '60px', borderRadius: '15px', background: 'var(--input-bg)', border: '1px solid var(--border)', marginBottom: '1rem' }}>
+            <LogIn size={32} className="text-primary" />
           </div>
-          <h2 className="gradient-text">Dev-Up Academy</h2>
-          <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>تسجيل الدخول للنظام</p>
+          <h2 className="fw-900 text-main">Dev-Up Academy</h2>
+          <p className="text-muted fw-500 mt-1">تسجيل الدخول للنظام</p>
         </div>
 
         {error && (
@@ -87,9 +87,14 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
+          <button type="submit" className="btn btn-primary w-100" disabled={loading}>
             {loading ? <Loader2 className="animate-spin" size={20} /> : 'تسجيل الدخول'}
           </button>
+
+          <p className="text-muted fw-500 mt-3" style={{ textAlign: 'center', fontSize: '0.875rem' }}>
+            ليس لديك حساب؟{' '}
+            <Link to="/signup" style={{ color: 'var(--accent)', fontWeight: 700, textDecoration: 'none' }}>إنشاء حساب جديد</Link>
+          </p>
         </form>
       </div>
     </div>

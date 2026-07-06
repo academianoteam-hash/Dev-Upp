@@ -40,7 +40,7 @@ export default function SchedulesAnnual({ schedules, rooms, selectedRoom, year, 
 
     return (
         <AuthenticatedLayout>
-            <Head title="Annual Schedule - ICT Academy" />
+            <Head title="Annual Schedule - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Page Header */}

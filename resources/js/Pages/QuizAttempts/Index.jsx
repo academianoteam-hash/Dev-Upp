@@ -55,7 +55,7 @@ export default function QuizAttemptsIndex({ groups, quizzes, attempts, students,
 
     return (
         <AuthenticatedLayout>
-            <Head title="محاولات الكويزات - ICT Academy" />
+            <Head title="محاولات الكويزات - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

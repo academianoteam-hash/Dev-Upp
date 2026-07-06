@@ -4,13 +4,13 @@ import { Head, Link } from '@inertiajs/react';
 export default function Verify({ valid, certificate }) {
     return (
         <div className="min-vh-100 bg-light d-flex align-items-center justify-content-center py-5 px-3">
-            <Head title="Certificate Verification - ICT Academy" />
+            <Head title="Certificate Verification - Dev up academy" />
 
             <div className="card border-0 shadow-lg rounded-4 overflow-hidden" style={{ maxWidth: '600px', width: '100%' }}>
                 <div className="card-header border-0 bg-white py-4 px-5 text-center">
                     <div className="mb-3">
                         <i className="fas fa-graduation-cap fa-3x text-primary mb-2"></i>
-                        <h4 className="fw-bold text-dark mb-0">ICT Academy LMS</h4>
+                        <h4 className="fw-bold text-dark mb-0">Dev up academy LMS</h4>
                     </div>
                 </div>
 
@@ -67,7 +67,7 @@ export default function Verify({ valid, certificate }) {
                 </div>
 
                 <div className="card-footer bg-white border-0 py-4 px-5 border-top text-center text-muted small">
-                    <p className="mb-2">&copy; {new Date().getFullYear()} ICT Academy - نظام إدارة التعلم</p>
+                    <p className="mb-2">&copy; {new Date().getFullYear()} Dev up academy - نظام إدارة التعلم</p>
                     <Link href="/" className="text-decoration-none text-primary">العودة للرئيسية</Link>
                 </div>
             </div>

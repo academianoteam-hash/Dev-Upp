@@ -5,7 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "project": "php artisan serve && php artisan queue:work"
+        "project": "php artisan serve && php artisan queue:work",
+        "m": "concurrently \"php artisan serve\" \"npm run dev\""
     },
     "devDependencies": {
         "@popperjs/core": "^2.11.6",
@@ -20,11 +21,13 @@
         "ziggy-js": "^2.6.1"
     },
     "dependencies": {
+        "@emailjs/browser": "^4.4.1",
         "@inertiajs/react": "^2.3.17",
         "@vitejs/plugin-react": "^5.1.4",
         "aos": "^2.3.4",
         "apexcharts": "^5.8.1",
         "chart.js": "^4.5.1",
+        "dayjs": "^1.11.21",
         "hls.js": "^1.6.15",
         "html2canvas": "^1.4.1",
         "html5-qrcode": "^2.3.8",

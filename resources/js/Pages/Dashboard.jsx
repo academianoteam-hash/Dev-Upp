@@ -44,7 +44,9 @@ export default function Dashboard(props) {
         weekly_teachers = { labels: [], series: [] },
         weekly_groups = { labels: [], series: [] },
         recent_payments = [],
-        recent_activities = []
+        recent_activities = [],
+        notifications = [],
+        unread_notifications_count = 0,
     } = props || {};
 
     useEffect(() => {
@@ -216,6 +218,39 @@ export default function Dashboard(props) {
                         </div>
                         <div className="chart-wrapper-negative-margin mt-auto">
                             <Chart options={{ ...weeklySignupsOptions, tooltip: { theme: 'light' } }} series={[{ name: 'Signups', data: weekly_signups?.series || [] }]} type="line" height={160} />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="row g-4 mb-4" data-aos="fade-up">
+                <div className="col-xl-4">
+                    <div className="card-soft h-100 card-3d">
+                        <div className="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h5 className="fw-900 mb-0 text-main">Recent Notifications</h5>
+                                <span className="text-muted smaller fw-bold">Admin dashboard alerts</span>
+                            </div>
+                            <span className="badge bg-danger rounded-pill px-3 py-2">{unread_notifications_count} unread</span>
+                        </div>
+                        <div className="notification-list">
+                            {notifications.length > 0 ? (
+                                notifications.map((notif) => (
+                                    <div key={notif.notification_id} className="border-bottom py-3">
+                                        <div className="d-flex justify-content-between align-items-start gap-3">
+                                            <div>
+                                                <p className="mb-1 fw-bold">{notif.title}</p>
+                                                <p className="mb-0 text-muted small">{notif.message}</p>
+                                            </div>
+                                            <div className="text-muted tiny text-end">
+                                                {new Date(notif.created_at).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' })}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="p-4 text-center text-muted small">No new notifications.</div>
+                            )}
                         </div>
                     </div>
                 </div>

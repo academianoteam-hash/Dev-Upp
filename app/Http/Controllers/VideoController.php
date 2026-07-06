@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 use Inertia\Inertia;
+use App\Support\OptionalUuid;
 
 class VideoController extends Controller
 {
@@ -96,11 +97,7 @@ class VideoController extends Controller
         try {
             DB::beginTransaction();
 
-            $session = DB::table('sessions')
-                ->where('uuid', $sessionId)
-                ->orWhere('session_id', $sessionId)
-                ->first();
-                
+            $session = OptionalUuid::applyIdOrUuidFilter(DB::table('sessions'), 'session_id', 'sessions', $sessionId)->first();
             if (! $session) {
                 return back()->with('error', 'Session not found.');
             }
@@ -362,7 +359,7 @@ class VideoController extends Controller
 
                     if (str_ends_with(trim($line), '.ts')) {
                         $segmentName = trim($line);
-                        $line = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+                        $line = URL::temporarySignedRoute(
                             'student.secure_video.stream',
                             \Carbon\Carbon::createFromTimestamp($request->query('expires')),
                             [

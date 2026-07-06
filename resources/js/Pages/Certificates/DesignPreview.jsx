@@ -65,7 +65,7 @@ export default function DesignPreview({ certificate, design }) {
                                 </div>
                                 <div className="text-center">
                                     <div className="px-4 pb-1 mb-2 fw-bold" style={{ fontSize: '1.2rem', fontFamily: 'cursive' }}>
-                                        ICT Academy
+                                        Dev up academy
                                     </div>
                                     <div className="border-top border-dark pt-1">
                                         <small className="text-muted d-block text-uppercase">Authorized Signature</small>

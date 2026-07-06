@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use App\Support\OptionalUuid;
 
 class StudentDashboardController extends Controller
 {
@@ -921,9 +922,7 @@ class StudentDashboardController extends Controller
         $student = Student::where('user_id', $userId)->firstOrFail();
 
         // Get session
-        $session = Session::where('session_id', $session_id)
-            ->orWhere('uuid', $session_id)
-            ->firstOrFail();
+        $session = OptionalUuid::applyIdOrUuidFilter(Session::query(), 'session_id', 'sessions', $session_id)->firstOrFail();
 
         // Check if student is enrolled in this session's group
         $isEnrolled = DB::table('student_group')
@@ -936,7 +935,7 @@ class StudentDashboardController extends Controller
         }
 
         // Find material by session_id and file_name
-        $material = SessionMaterial::where('session_id', $session_id)
+        $material = SessionMaterial::where('session_id', $session->session_id)
             ->where('file_name', $file_name)
             ->first();
 
@@ -971,13 +970,12 @@ class StudentDashboardController extends Controller
         $student = Student::where('user_id', $userId)->firstOrFail();
 
         // Get session with related data
-        $session = Session::with([
+        $sessionQuery = Session::with([
             'group.course',
             'group.teacher',
             'materials.uploader',
-        ])->where('session_id', $session_id)
-          ->orWhere('uuid', $session_id)
-          ->firstOrFail();
+        ]);
+        $session = OptionalUuid::applyIdOrUuidFilter($sessionQuery, 'session_id', 'sessions', $session_id)->firstOrFail();
 
         // Get videos for this session with student progress
         $videos = DB::table('videos')

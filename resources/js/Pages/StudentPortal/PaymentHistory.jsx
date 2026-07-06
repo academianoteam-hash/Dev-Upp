@@ -19,7 +19,7 @@ export default function PaymentHistory({ student, payments }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Payment History - ICT Academy" />
+            <Head title="Payment History - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header Section */}

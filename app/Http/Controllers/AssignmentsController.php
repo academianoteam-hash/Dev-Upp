@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use App\Support\OptionalUuid;
 
 class AssignmentsController extends Controller
 {
@@ -16,7 +17,7 @@ class AssignmentsController extends Controller
             return Inertia::render('Assignments/Index', ['assignments' => [], 'filters' => []]);
         }
 
-        $search = $request->get('search', '');
+        $search = $request->input('search', '');
 
         $query = DB::table('assignments as a')
             ->join('groups as g', 'a.group_id', '=', 'g.group_id')
@@ -158,8 +159,11 @@ class AssignmentsController extends Controller
         $groupId = $request->query('group_id');
         $sessionId = $request->query('session_id');
 
-        $group = DB::table('groups')->where('group_id', $groupId)->orWhere('uuid', $groupId)->first();
-        $session = DB::table('sessions')->where('session_id', $sessionId)->orWhere('uuid', $sessionId)->first();
+        $groupQuery = DB::table('groups');
+        $group = OptionalUuid::applyIdOrUuidFilter($groupQuery, 'group_id', 'groups', $groupId)->first();
+
+        $sessionQuery = DB::table('sessions');
+        $session = OptionalUuid::applyIdOrUuidFilter($sessionQuery, 'session_id', 'sessions', $sessionId)->first();
 
         if (! $group || ! $session) {
             return redirect()->back()->with('error', 'Invalid group or session.');
@@ -178,10 +182,10 @@ class AssignmentsController extends Controller
 
     public function store(Request $request)
     {
-        $group = DB::table('groups')->where('group_id', $request->group_id)->orWhere('uuid', $request->group_id)->first();
+        $group = OptionalUuid::applyIdOrUuidFilter(DB::table('groups'), 'group_id', 'groups', $request->group_id)->first();
         $session = null;
         if ($request->session_id) {
-            $session = DB::table('sessions')->where('session_id', $request->session_id)->orWhere('uuid', $request->session_id)->first();
+            $session = OptionalUuid::applyIdOrUuidFilter(DB::table('sessions'), 'session_id', 'sessions', $request->session_id)->first();
         }
 
         if ($group) {

@@ -6,6 +6,7 @@ use App\Models\AttendanceToken;
 use App\Models\Session;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Support\OptionalUuid;
 
 class SessionAttendanceController extends Controller
 {
@@ -108,9 +109,8 @@ class SessionAttendanceController extends Controller
      */
     public function checkInViaWifi(Request $request, $session_id)
     {
-        $session = Session::where('session_id', $session_id)
-            ->orWhere('uuid', $session_id)
-            ->firstOrFail();
+        $sessionQuery = Session::query();
+        $session = OptionalUuid::applyIdOrUuidFilter($sessionQuery, 'session_id', 'sessions', $session_id)->firstOrFail();
 
         $user = Auth::user();
 

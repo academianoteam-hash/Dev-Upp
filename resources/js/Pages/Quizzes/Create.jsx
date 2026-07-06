@@ -26,7 +26,7 @@ export default function QuizCreate({ session }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Add New Quiz - ICT Academy" />
+            <Head title="Add New Quiz - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 theme-card">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

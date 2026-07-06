@@ -4,31 +4,35 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\VideoProgress;
+use App\Traits\StudentAccess;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use App\Support\OptionalUuid;
 
 class VideoProgressController extends Controller
 {
+    use StudentAccess;
+
     /**
      * Record a secure heartbeat from the video player.
      */
     public function heartbeat(Request $request, $video_id)
     {
         /** @var \App\Models\User $user */
-        $user = Auth::user();
+        $user = $this->currentUser();
 
-        if (! $user->isStudent()) {
+        if (! $user || ! $user->isStudent()) {
             // Admin or Teacher viewing the video - just acknowledge
             return response()->json(['success' => true, 'message' => 'Heartbeat ignored for non-student']);
         }
 
-        $student = $user->student;
+        $student = $this->currentStudent();
 
-        if (!$student) {
+        if (! $student) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
-        $video = \App\Models\Video::where('id', $video_id)->orWhere('uuid', $video_id)->first();
+        $video = OptionalUuid::applyIdOrUuidFilter(\App\Models\Video::query(), 'id', 'videos', $video_id)->first();
         if (!$video) {
             return response()->json(['error' => 'Video not found'], 404);
         }

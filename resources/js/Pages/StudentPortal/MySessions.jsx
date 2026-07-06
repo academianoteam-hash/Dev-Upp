@@ -150,7 +150,7 @@ export default function MySessions({
 
     return (
         <AuthenticatedLayout>
-            <Head title="My Sessions - ICT Academy" />
+            <Head title="My Sessions - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

@@ -46,7 +46,7 @@ export default function AssignmentStudentSubmit({ assignment, submission }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title={`Submit Assignment: ${assignment.title} - ICT Academy`} />
+            <Head title={`Submit Assignment: ${assignment.title} - Dev up academy`} />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Header */}

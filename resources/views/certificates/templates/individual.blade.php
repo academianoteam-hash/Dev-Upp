@@ -207,7 +207,7 @@
 <body>
 
 <div class="badge-container" id="badge">
-    <div class="ribbon">ICT Academy Award</div>
+    <div class="ribbon">Dev up academy Award</div>
 
     <div class="star">⭐</div>
     <div class="badge-title">Badge of Achievement</div>
@@ -238,7 +238,7 @@
             <div class="signature-line"></div>
             <div class="signature-title">Issued By </div>
             <div class="signature-name">
-               {{ $certificate->issuer ? $certificate->issuer->name : 'ICT Academy Administration' }}
+               {{ $certificate->issuer ? $certificate->issuer->name : 'Dev up academy Administration' }}
             </div>
         </div>
         <div class="signature-item">

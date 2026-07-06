@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\Profile;
 use App\Models\Student;
 use App\Models\User;
@@ -62,6 +63,9 @@ class RegisterController extends Controller
                 'role_id' => 3, // Student role
                 'is_active' => 0, // غير نشط - يحتاج تفعيل من الإدارة
             ]);
+
+            // Assign Spatie student role
+            $user->assignRole('student');
 
             // 3. إنشاء الملف الشخصي
             $profileData = [
@@ -215,6 +219,17 @@ class RegisterController extends Controller
             $admins = User::where('role_id', 1)
                 ->where('is_active', 1)
                 ->get();
+
+            foreach ($admins as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'title' => 'New student registration request',
+                    'message' => 'طالب جديد سجل: '.$student->student_name.' ('.$user->email.')، الكورس: '.($student->preferredCourse->course_name ?? 'غير محدد'),
+                    'type' => 'registration',
+                    'related_id' => $user->id,
+                    'is_read' => false,
+                ]);
+            }
 
             // تسجيل في الـ log
             Log::info('📢 New student registration - Needs activation', [

@@ -6,6 +6,7 @@ use App\Models\Option;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\Student;
+use App\Traits\StudentAccess;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 
 class StudentQuizController extends Controller
 {
+    use StudentAccess;
+
     public function takeQuiz(Request $request)
     {
         $quizId = $request->query('quiz_id');
@@ -27,13 +30,8 @@ class StudentQuizController extends Controller
             abort(404, 'Quiz not found');
         }
 
-        // Get current user and student
-        $user = Auth::user();
-        if (! $user->isStudent()) {
-            abort(403, 'Unauthorized');
-        }
-
-        $student = Student::where('user_id', $user->id)->firstOrFail();
+        $user = $this->requireStudent();
+        $student = $this->requireStudentProfile();
 
         // Validate student access to this quiz
         $hasAccess = DB::table('student_group')
@@ -110,11 +108,8 @@ class StudentQuizController extends Controller
             abort(404, 'Attempt ID is required');
         }
 
-        $user = Auth::user();
-        if (! $user->isStudent()) {
-            abort(403, 'Unauthorized');
-        }
-        $student = Student::query()->where('user_id', $user->id)->firstOrFail();
+        $this->requireStudent();
+        $student = $this->requireStudentProfile();
 
         $attempt = QuizAttempt::with('quiz.questions.options', 'student')
             ->where('student_id', $student->student_id)

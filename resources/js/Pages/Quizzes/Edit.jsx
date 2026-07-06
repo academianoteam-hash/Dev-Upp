@@ -157,7 +157,7 @@ export default function QuizEdit({ quiz }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title={`Edit Quiz: ${quiz.title} - ICT Academy`} />
+            <Head title={`Edit Quiz: ${quiz.title} - Dev up academy`} />
 
             <div className="container-fluid py-4 min-vh-100 theme-card">
                 {/* Header */}

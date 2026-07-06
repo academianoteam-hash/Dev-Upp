@@ -36,10 +36,10 @@ class FinancialReportsController extends Controller
     public function index(Request $request)
     {
         // الفلاتر الأساسية
-        $period = $request->get('period', 'today'); // today, yesterday, this_week, this_month, last_month, custom
-        $date = $request->get('date', date('Y-m-d'));
-        $start_date = $request->get('start_date');
-        $end_date = $request->get('end_date');
+        $period = $request->input('period', 'today'); // today, yesterday, this_week, this_month, last_month, custom
+        $date = $request->input('date', date('Y-m-d'));
+        $start_date = $request->input('start_date');
+        $end_date = $request->input('end_date');
 
         // تحديد التاريخ بناء على الفترة
         $dateRange = $this->calculateDateRange($period, $date, $start_date, $end_date);
@@ -47,7 +47,7 @@ class FinancialReportsController extends Controller
         $endDate = $dateRange['end'];
 
         // جلب البيانات حسب نوع التقرير
-        $reportType = $request->get('report_type', 'summary');
+        $reportType = $request->input('report_type', 'summary');
 
         switch ($reportType) {
             case 'daily_details':
@@ -626,11 +626,11 @@ class FinancialReportsController extends Controller
      */
     public function exportExcel(Request $request)
     {
-        $period = $request->get('period', 'today');
-        $date = $request->get('date', date('Y-m-d'));
-        $start_date = $request->get('start_date');
-        $end_date = $request->get('end_date');
-        $reportType = $request->get('report_type', 'summary');
+        $period = $request->input('period', 'today');
+        $date = $request->input('date', date('Y-m-d'));
+        $start_date = $request->input('start_date');
+        $end_date = $request->input('end_date');
+        $reportType = $request->input('report_type', 'summary');
 
         $dateRange = $this->calculateDateRange($period, $date, $start_date, $end_date);
         $startDate = $dateRange['start'];
@@ -648,11 +648,11 @@ class FinancialReportsController extends Controller
     public function getData(Request $request)
     {
         try {
-            $period = $request->get('period', 'today');
-            $date = $request->get('date', date('Y-m-d'));
-            $start_date = $request->get('start_date');
-            $end_date = $request->get('end_date');
-            $reportType = $request->get('report_type', 'summary');
+            $period = $request->input('period', 'today');
+            $date = $request->input('date', date('Y-m-d'));
+            $start_date = $request->input('start_date');
+            $end_date = $request->input('end_date');
+            $reportType = $request->input('report_type', 'summary');
 
             $dateRange = $this->calculateDateRange($period, $date, $start_date, $end_date);
             $startDate = $dateRange['start'];

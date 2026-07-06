@@ -31,7 +31,7 @@ export default function AssignmentCreate({ group, session }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title={`Create Assignment - ICT Academy`} />
+            <Head title={`Create Assignment - Dev up academy`} />
 
             <div className="container-fluid py-4 min-vh-100 theme-card">
                 {/* Header */}

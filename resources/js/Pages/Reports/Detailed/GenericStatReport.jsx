@@ -50,7 +50,7 @@ export default function GenericStatReport({ data, title, label, period, startDat
 
     return (
         <AuthenticatedLayout>
-            <Head title={`${title} - ICT Academy`} />
+            <Head title={`${title} - Dev up academy`} />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

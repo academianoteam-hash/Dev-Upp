@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use App\Support\OptionalUuid;
 
 class StudentInvoiceViewController extends Controller
 {
@@ -29,7 +30,7 @@ class StudentInvoiceViewController extends Controller
             if (is_numeric($id)) {
                 $invoice = $invoiceQuery->where('invoice_id', $id)->first();
             } else {
-                $invoice = $invoiceQuery->where('uuid', $id)->first();
+                $invoice = OptionalUuid::applyIdOrUuidFilter($invoiceQuery, 'invoice_id', 'invoices', $id)->first();
             }
 
             if (! $invoice) {

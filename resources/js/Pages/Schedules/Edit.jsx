@@ -188,7 +188,7 @@ export default function SchedulesEdit({ schedule, groups, rooms, days, defaultSt
 
     return (
         <AuthenticatedLayout>
-            <Head title="Edit Schedule - ICT Academy" />
+            <Head title="Edit Schedule - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

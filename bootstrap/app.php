@@ -19,8 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role'       => \App\Http\Middleware\EnsureRole::class,
             'guest'      => \App\Http\Middleware\RedirectIfAuthenticated::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'can'        => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            'permission' => \App\Http\Middleware\CheckPermission::class,
+            'can'        => \App\Http\Middleware\CheckPermission::class,
         ]);
 
         $middleware->web(append: [
@@ -63,15 +63,17 @@ return Application::configure(basePath: dirname(__DIR__))
                     return $response;
                 }
 
-                $status = ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) ? $e->getStatusCode() : 500;
-                
-                return response()->json([
-                    'message' => $e->getMessage() ?: 'حدث خطأ غير متوقع في النظام.',
-                    'exception' => app()->environment('local') ? get_class($e) : null,
-                    'status' => $status
-                ], $status);
+                if ($request->expectsJson() || $request->wantsJson() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
+                    $status = ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) ? $e->getStatusCode() : 500;
+                    
+                    return response()->json([
+                        'message' => $e->getMessage() ?: 'حدث خطأ غير متوقع في النظام.',
+                        'exception' => app()->environment('local') ? get_class($e) : null,
+                        'status' => $status
+                    ], $status);
+                }
 
-            return $response;
+                return $response;
         });
     })->create()
     ->usePublicPath(__DIR__.'/..');

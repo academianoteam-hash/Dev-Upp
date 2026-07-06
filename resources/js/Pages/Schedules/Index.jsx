@@ -133,7 +133,7 @@ export default function SchedulesIndex({ schedules, rooms, allRooms, days, activ
 
     return (
         <AuthenticatedLayout>
-            <Head title="Schedules Management - ICT Academy" />
+            <Head title="Schedules Management - Dev up academy" />
 
             <div className="container-fluid py-4">
                 {/* Page Header */}

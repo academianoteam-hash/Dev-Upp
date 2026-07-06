@@ -516,16 +516,16 @@
                 <div class="header">
                     {{-- الصورة في اليسار --}}
                     @if(file_exists(public_path('assets/ictacademy.jpeg')))
-                        <img src="{{ asset('assets/ictacademy.jpeg') }}" alt="{{ config('app.name', 'ICT Academy') }}" class="academy-img" />
+                        <img src="{{ asset('assets/ictacademy.jpeg') }}" alt="{{ config('app.name', 'Dev up academy') }}" class="academy-img" />
                     @else
                         <div class="academy-img" style="display:flex;align-items:center;justify-content:center;font-weight:700;color:#8b6914;font-size:24px;">
-                            {{ strtoupper(substr(config('app.name', 'ICT Academy'),0,2)) }}
+                            {{ strtoupper(substr(config('app.name', 'Dev up academy'),0,2)) }}
                         </div>
                     @endif
 
                     {{-- النص في المنتصف --}}
                     <div class="academy-text">
-                        <div class="academy-logo">ICT ACADEMY</div>
+                        <div class="academy-logo">Dev up academy</div>
                         <div class="academy-subtitle">Learn How To Learn</div>
                     </div>
 
@@ -778,7 +778,7 @@
                 </div>
                 
                 <div class="footer">
-                    <p>Issued by {{ $certificate->issuer ? $certificate->issuer->name : 'ICT Academy Administration' }} • Certificate ID: {{ $certificate->certificate_number }}</p>
+                    <p>Issued by {{ $certificate->issuer ? $certificate->issuer->name : 'Dev up academy Administration' }} • Certificate ID: {{ $certificate->certificate_number }}</p>
                 </div>
             </div>
         </div>

@@ -5,7 +5,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 export default function TeachersReport({ teachersData, period, startDate, endDate }) {
     return (
         <AuthenticatedLayout>
-            <Head title="Teachers Report - ICT Academy" />
+            <Head title="Teachers Report - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

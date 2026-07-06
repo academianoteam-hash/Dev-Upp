@@ -102,7 +102,7 @@ export default function Index({ groups, students }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Ratings Management - ICT Academy" />
+            <Head title="Ratings Management - Dev up academy" />
 
             <div className="container-fluid py-4">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

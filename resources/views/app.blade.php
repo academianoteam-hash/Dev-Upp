@@ -4,14 +4,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
     @php
-        $siteName = setting('site_name', config('app.name', 'ICT Academy'));
+        $siteName = setting('site_name', config('app.name', 'Dev up academy'));
         $seoDescription = setting('seo_description', 'Welcome to ' . $siteName);
         $seoKeywords = setting('seo_keywords', 'education, academy, learning');
-        $siteLogo = setting('site_logo', '/img/ictlogo1.png');
+        $siteLogo = setting('site_logo', '/img/dev_up_logo.png');
     @endphp
 
     <meta name="description" content="{{ $seoDescription }}">

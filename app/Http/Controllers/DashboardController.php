@@ -4,20 +4,50 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Http\Controllers\StudentDashboardController;
+use App\Http\Controllers\TeachersController;
 use Illuminate\Support\Facades\DB;
 use App\Services\FinancialService;
 
 class DashboardController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
-
     public function index()
     {
+        $user = auth()->user();
+
+        if (! $user) {
+            abort(403);
+        }
+
+        // If the user is a student, delegate to StudentDashboardController
+        if (method_exists($user, 'isStudent') && $user->isStudent()) {
+            $ctrl = new StudentDashboardController();
+            return $ctrl->dashboard();
+        }
+
+        // If the user is a teacher, delegate to TeachersController
+        if (method_exists($user, 'isTeacher') && $user->isTeacher()) {
+            $ctrl = new TeachersController();
+            return $ctrl->dashboard();
+        }
+
+        // Allow admin-like roles to access the unified dashboard even if they do not
+        // have the explicit permission assigned in every environment.
+        $isAdminLikeUser = in_array($user->role_id, [1, 4], true)
+            || (method_exists($user, 'isAdmin') && $user->isAdmin())
+            || (method_exists($user, 'isAdminFull') && $user->isAdminFull())
+            || (method_exists($user, 'isAdminPartial') && $user->isAdminPartial())
+            || (method_exists($user, 'isSecretary') && $user->isSecretary())
+            || (method_exists($user, 'isAccountant') && $user->isAccountant());
+
+        $canAccessDashboard = $user->can('view_dashboard') || $isAdminLikeUser;
+
+        if (! $canAccessDashboard) {
+            abort(403);
+        }
+
         $financialService = app(FinancialService::class);
-        
+
         $data = \Illuminate\Support\Facades\Cache::remember('admin_dashboard_data', 60, function () use ($financialService) {
             return [
                 'teachers_count' => DB::table('teachers')->count(),
@@ -61,6 +91,15 @@ class DashboardController extends Controller
         });
 
         $data['available_balance'] = $financialService->getAvailableBalanceForAdmin(auth()->user());
+        $data['notifications'] = DB::table('notifications')
+            ->where('user_id', auth()->id())
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+        $data['unread_notifications_count'] = DB::table('notifications')
+            ->where('user_id', auth()->id())
+            ->where('is_read', false)
+            ->count();
 
         return Inertia::render('Dashboard', $data);
     }

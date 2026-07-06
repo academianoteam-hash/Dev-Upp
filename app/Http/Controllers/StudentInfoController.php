@@ -8,6 +8,7 @@ use App\Models\Rating;
 use App\Models\Session;
 use App\Models\Student;
 use App\Models\StudentGroup;
+use App\Support\OptionalUuid;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -17,7 +18,7 @@ class StudentInfoController extends Controller
     /**
      * Display student information page.
      */
-    public function show(Request $request)
+    public function __invoke(Request $request)
     {
         if (! Auth::check()) {
             return redirect()->route('login');
@@ -35,12 +36,7 @@ class StudentInfoController extends Controller
         }
 
         $studentQuery = Student::with(['user', 'user.profile']);
-        
-        if (is_numeric($uuid)) {
-            $student = $studentQuery->where('student_id', $uuid)->first();
-        } else {
-            $student = $studentQuery->where('uuid', $uuid)->first();
-        }
+        $student = OptionalUuid::applyIdOrUuidFilter($studentQuery, 'student_id', 'students', $uuid)->first();
 
         if (! $student) {
             return redirect()->route('students.index')->with('error', 'Student not found');
@@ -141,13 +137,13 @@ class StudentInfoController extends Controller
             ->distinct('quiz_id')->count('quiz_id');
 
         // Attendance summary: total records, present count, attendance percentage, last attendance
-        $totalAttendance = \App\Models\Attendance::where('student_id', $studentId)->count();
-        $presentCount = \App\Models\Attendance::where('student_id', $studentId)->where('status', 'present')->count();
+        $totalAttendance = Attendance::where('student_id', $studentId)->count();
+        $presentCount = Attendance::where('student_id', $studentId)->where('status', 'present')->count();
         $attendancePercentage = $totalAttendance > 0 ? round(($presentCount / $totalAttendance) * 100, 1) : null;
-        $lastAttendance = \App\Models\Attendance::where('student_id', $studentId)->orderByDesc('recorded_at')->first();
+        $lastAttendance = Attendance::where('student_id', $studentId)->orderByDesc('recorded_at')->first();
 
         // Overall rating summary
-        $overallRating = \App\Models\Rating::where('student_id', $studentId)
+        $overallRating = Rating::where('student_id', $studentId)
             ->selectRaw('AVG(rating_value) as avg_rating, COUNT(*) as count')
             ->first();
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function TeacherDashboard({
@@ -8,6 +8,23 @@ export default function TeacherDashboard({
     totalPaidWithAdjustments, totalBonuses, totalDeductions,
     totalTeacherShare, totalRemaining
 }) {
+    const { auth } = usePage().props;
+    const userPermissions = Array.isArray(auth?.user?.permissions) ? auth.user.permissions : [];
+    const hasPermission = (permission) => {
+        if (auth?.user?.isAdminFull || auth?.user?.role?.toLowerCase() === 'super-admin' || auth?.user?.role?.toLowerCase() === 'admin') {
+            return true;
+        }
+        return userPermissions.includes(permission);
+    };
+
+    const accessSections = [
+        { key: 'groups', label: 'Groups', icon: 'fa-users', visible: true, href: route('groups.index') },
+        { key: 'assignments', label: 'Assignments', icon: 'fa-tasks', visible: (assignments?.length || 0) > 0 || hasPermission('view_assignments'), href: route('assignments.view_submissions') },
+        { key: 'salaries', label: 'Salaries', icon: 'fa-money-bill-wave', visible: hasPermission('view_financials') || hasPermission('view_salaries') || Boolean(salarySummary), href: route('salaries.index') },
+        { key: 'certificates', label: 'Certificates', icon: 'fa-certificate', visible: hasPermission('view_certificates'), href: route('teacher.certificates.index') },
+        { key: 'sessions', label: 'Sessions', icon: 'fa-calendar-alt', visible: hasPermission('manage_schedules') || Boolean(groups?.length), href: route('schedules.index') },
+    ].filter(section => section.visible);
+
     return (
         <AuthenticatedLayout>
             <Head title="Teacher Dashboard" />
@@ -20,7 +37,7 @@ export default function TeacherDashboard({
                             <img
                                 src={teacher?.user?.profile?.profile_picture_url || '/assets/user_image.jpg'}
                                 alt="Profile"
-                                className="rounded-circle border border-4 border-white shadow-lg bg-white"
+                                className="rounded-circle border border-white shadow-lg bg-white"
                                 style={{ width: '90px', height: '90px', objectFit: 'cover' }}
                             />
                         </div>
@@ -39,6 +56,42 @@ export default function TeacherDashboard({
             <div className="container-fluid bg-light min-vh-100 pb-5">
                 {/* Top Statistics Cards */}
                 <div className="row g-4 mb-4">
+                    <div className="col-12">
+                        <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
+                            <div className="card-body p-4">
+                                <div className="d-flex align-items-center justify-content-between mb-3">
+                                    <h5 className="fw-bold mb-0"><i className="fas fa-shield-alt text-primary me-2"></i>My Access</h5>
+                                    <span className="badge bg-primary rounded-pill px-3 py-2 fw-semibold">Permissions</span>
+                                </div>
+
+                                <div className="d-flex flex-wrap gap-2 mb-3">
+                                    {userPermissions.length > 0 ? userPermissions.map((permission, idx) => (
+                                        <span key={idx} className="badge bg-light text-dark border rounded-pill px-3 py-2">
+                                            <i className="fas fa-check-circle text-success me-1"></i>{permission}
+                                        </span>
+                                    )) : (
+                                        <span className="text-muted small">No extra permissions assigned.</span>
+                                    )}
+                                </div>
+
+                                <div className="row g-2">
+                                    {accessSections.map((section) => (
+                                        <div key={section.key} className="col-sm-6 col-lg-3">
+                                            <Link href={section.href} className="text-decoration-none">
+                                                <div className="border rounded-3 p-3 bg-light-subtle h-100 transition hover-shadow">
+                                                    <div className="d-flex align-items-center gap-2 mb-1">
+                                                        <i className={`fas ${section.icon} text-primary`}></i>
+                                                        <span className="fw-semibold text-dark">{section.label}</span>
+                                                    </div>
+                                                    <small className="text-muted">Open this module</small>
+                                                </div>
+                                            </Link>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div className="col-xl-3 col-md-6">
                         <div className="card h-100 border-0 shadow-sm rounded-4 bg-white overflow-hidden">
                             <div className="card-body p-4 position-relative">

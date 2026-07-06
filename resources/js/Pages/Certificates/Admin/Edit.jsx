@@ -54,7 +54,7 @@ export default function Edit({ certificate, templates }) {
                                         </div>
                                         <div className="mb-3">
                                             <div className="text-muted small">المحاضر:</div>
-                                            <div className="fw-bold">{certificate.instructor_name || 'ICT Academy'}</div>
+                                            <div className="fw-bold">{certificate.instructor_name || 'Dev up academy'}</div>
                                         </div>
                                         <hr className="opacity-10" />
                                         <div className="row text-center mt-3">

@@ -18,13 +18,11 @@ if (app()->environment('testing')) {
 }
 
 Route::middleware(['auth', $roleMiddleware])->group(function () {
-    // Production: keep existing redirect to main dashboard
-    Route::get('/student-dashboard', function () { return redirect()->route('dashboard'); })->name('student.dashboard.index');
+    // Student dashboard routes
+    Route::get('/student-dashboard', [StudentDashboardController::class, 'dashboard'])->name('student.dashboard');
 
-    // Test-only: expose the controller-backed student dashboard for assertions
-    if (app()->environment('testing')) {
-        Route::get('/student_dashboard', [StudentDashboardController::class, 'dashboard'])->name('student.dashboard');
-    }
+    // Legacy underscore path should still work for older links.
+    Route::get('/student_dashboard', function () { return redirect()->route('student.dashboard'); });
     Route::get('/student/materials', [StudentMaterialsController::class, 'index'])->name('student.materials.index');
     Route::get('/student/sessions/{session_id}/materials', [StudentMaterialsController::class, 'sessionMaterials'])->name('student.materials.session');
     Route::get('/student/invoices', [StudentInvoiceViewController::class, 'index'])->name('student.invoices');

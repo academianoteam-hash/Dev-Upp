@@ -35,7 +35,7 @@ export default function SchedulesMonthly({ schedules, rooms, selectedRoom, month
 
     return (
         <AuthenticatedLayout>
-            <Head title="Monthly Schedule - ICT Academy" />
+            <Head title="Monthly Schedule - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 {/* Page Header */}

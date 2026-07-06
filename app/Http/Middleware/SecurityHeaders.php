@@ -38,7 +38,7 @@ class SecurityHeaders
                "img-src 'self' data: blob: https: http:; " .
                "font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com https://*.fontawesome.com; " .
                "connect-src 'self' blob: http: https: https://cdn.jsdelivr.net https://*.jsdelivr.net https://cdnjs.cloudflare.com https://*.fontawesome.com; " .
-               "media-src 'self' blob: http: https:; " .
+               "media-src 'self' data: blob: http: https:; " .
                "frame-src 'self'; " .
                "object-src 'none';";
         $response->headers->set('Content-Security-Policy', $csp);

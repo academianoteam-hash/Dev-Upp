@@ -74,7 +74,7 @@ export default function ReportsIndex({
 
     return (
         <AuthenticatedLayout>
-            <Head title="Reports Dashboard - ICT Academy" />
+            <Head title="Reports Dashboard - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

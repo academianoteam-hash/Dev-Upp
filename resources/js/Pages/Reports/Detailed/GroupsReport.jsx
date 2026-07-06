@@ -5,7 +5,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 export default function GroupsReport({ groupsData, period, startDate, endDate }) {
     return (
         <AuthenticatedLayout>
-            <Head title="Groups Report - ICT Academy" />
+            <Head title="Groups Report - Dev up academy" />
 
             <div className="container-fluid py-4 min-vh-100 bg-light">
                 <div className="d-sm-flex align-items-center justify-content-between mb-4">

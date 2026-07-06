@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AssignmentSubmission;
+use App\Traits\StudentAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -12,20 +13,19 @@ use Inertia\Inertia;
 
 class StudentAssignmentController extends Controller
 {
+    use StudentAccess;
+
     /**
      * عرض صفحة تسليم الواجب
      */
     public function submitAssignment(Request $request)
     {
         try {
-            $user = Auth::user();
-            if (! $user->isStudent()) {
-                return redirect()->route('dashboard')->with('error', 'Unauthorized access');
-            }
-
+            $user = $this->requireStudent();
             $student = $user->student;
+
             if (! $student) {
-                return redirect()->route('student.dashboard')->with('error', 'Student profile not found.');
+                return $this->studentDashboardRedirect('Student profile not found.');
             }
 
             $assignmentId = $request->query('assignment_id');
@@ -82,15 +82,8 @@ class StudentAssignmentController extends Controller
                 'message' => 'nullable|string|max:2000',
             ]);
 
-            $user = Auth::user();
-            if (! $user->isStudent()) {
-                return redirect()->back()->with('error', 'Unauthorized access');
-            }
-
-            $student = $user->student;
-            if (! $student) {
-                return redirect()->back()->with('error', 'Student profile not found.');
-            }
+$this->requireStudent();
+        $student = $this->requireStudentProfile();
 
             $assignmentId = $request->assignment_id;
 
