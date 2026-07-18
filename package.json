@@ -9,37 +9,33 @@
         "m": "concurrently \"php artisan serve\" \"npm run dev\""
     },
     "devDependencies": {
-        "@popperjs/core": "^2.11.6",
-        "@tailwindcss/vite": "^4.0.0",
-        "axios": "^1.11.0",
+        "axios": "^1.18.1",
         "bootstrap": "^5.3.8",
-        "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^2.0.0",
-        "sass": "^1.56.1",
-        "tailwindcss": "^4.0.0",
-        "vite": "^7.0.4",
+        "sass": "^1.101.0",
+        "vite": "^7.3.6",
         "ziggy-js": "^2.6.1"
     },
     "dependencies": {
         "@emailjs/browser": "^4.4.1",
         "@inertiajs/react": "^2.3.17",
-        "@vitejs/plugin-react": "^5.1.4",
-        "aos": "^2.3.4",
+        "@vitejs/plugin-react": "^5.2.0",
+        
         "apexcharts": "^5.8.1",
         "chart.js": "^4.5.1",
         "dayjs": "^1.11.21",
-        "hls.js": "^1.6.15",
-        "html2canvas": "^1.4.1",
+        "hls.js": "^1.6.16",
+        
         "html5-qrcode": "^2.3.8",
-        "laravel-echo": "^2.2.4",
-        "lucide-react": "^1.21.0",
-        "pusher-js": "^8.4.0",
+        
+        "lucide-react": "^1.25.0",
+        
         "qrcode.react": "^4.2.0",
-        "react": "^19.2.4",
-        "react-apexcharts": "^2.0.1",
+        "react": "^19.2.7",
+        "react-apexcharts": "^2.1.1",
         "react-bootstrap": "^2.10.10",
         "react-chartjs-2": "^5.3.1",
-        "react-dom": "^19.2.4",
-        "sweetalert2": "^11.26.21"
+        "react-dom": "^19.2.7",
+        "sweetalert2": "^11.26.25"
     }
 }

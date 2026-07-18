@@ -192,8 +192,8 @@ class SchedulesController extends Controller
     {
         $startDate = Carbon::parse($month)->startOfMonth();
         $endDate = Carbon::parse($month)->endOfMonth();
-        $startDate = $startDate->copy()->startOfWeek(Carbon::SUNDAY);
-        $endDate = $endDate->copy()->endOfWeek(Carbon::SATURDAY);
+        $startDate = $startDate->copy()->startOfWeek(CarbonInterface::SUNDAY);
+        $endDate = $endDate->copy()->endOfWeek(CarbonInterface::SATURDAY);
 
         $calendar = [];
         $current = $startDate->copy();
